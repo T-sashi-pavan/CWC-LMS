@@ -125,9 +125,29 @@ def get_offline_meets() -> list[dict]:
         meets = _parse_csv(text)
         with _lock:
             _cache.update({"at": time.monotonic(), "meets": meets, "ok": True})
+        _notify_new_meets(meets)
         return meets
     except Exception as exc:
         log.warning("Failed to fetch offline meets sheet: %s", exc)
         with _lock:
             return list(_cache["meets"]) if _cache["ok"] else []
+
+
+def _notify_new_meets(meets: list[dict]):
+    from apps.accounts.push import notify_new_items
+
+    by_id = {f"{m.get('city')}|{m.get('date')}|{m.get('timing')}": m for m in meets}
+    if not by_id:
+        return
+
+    def build(new_ids):
+        m = by_id.get(new_ids[0])
+        if not m:
+            return None
+        city = m.get("city") or "Offline Meet"
+        when = " · ".join(x for x in (m.get("date"), m.get("day"), m.get("timing")) if x)
+        loc = m.get("location") or "Reserve your spot on CWC"
+        return (f"Offline Meet in {city}!", f"{when} — {loc}", "/open-mic")
+
+    notify_new_items("offline_meets", list(by_id.keys()), build, async_send=True)
 

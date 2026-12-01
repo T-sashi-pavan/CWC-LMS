@@ -286,11 +286,36 @@ def sheet_jobs() -> list[dict]:
         if _cache["ok"] and time.time() - _cache["at"] < ttl:  # another request refreshed it while we waited
             return _cache["jobs"]
         try:
-            _cache.update(jobs=load_all(url), at=time.time(), ok=True)
+            jobs = load_all(url)
+            _cache.update(jobs=jobs, at=time.time(), ok=True)
+            _notify_new_jobs(jobs)
         except Exception as exc:  # network, timeout, bad sheet: keep serving the last good copy
             log.warning("jobs sheet fetch failed: %s", exc)
             _cache["at"] = time.time() - ttl + 30  # retry in 30 seconds, not on every request
     return _cache["jobs"]
+
+
+def _notify_new_jobs(jobs: list[dict]):
+    from apps.accounts.push import notify_new_items
+
+    by_id = {j["id"]: j for j in jobs if j.get("id")}
+    if not by_id:
+        return
+
+    def build(new_ids):
+        first = by_id.get(new_ids[0])
+        if not first:
+            return None
+        if len(new_ids) == 1:
+            loc = first.get("location") or "Tap to apply"
+            return (f"New Job: {first['title']} at {first['company']}", f"{loc} — Tap to view & apply", "/jobs")
+        return (
+            f"{len(new_ids)} New Job Openings Added!",
+            f"Including {first['title']} at {first['company']} — Tap to apply",
+            "/jobs",
+        )
+
+    notify_new_items("jobs", list(by_id.keys()), build, async_send=True)
 
 
 def reset_cache() -> None:

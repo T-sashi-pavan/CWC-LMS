@@ -37,3 +37,14 @@ class PushSubscription(models.Model):
 
     def __str__(self):
         return f"PushSub({self.user_id or 'anon'})"
+
+
+class NotificationState(models.Model):
+    """Tracks previously seen IDs for Google Sheets so only newly added rows trigger push alerts."""
+
+    key = models.CharField(max_length=40, unique=True)
+    seen_ids = models.JSONField(default=list, blank=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    def __str__(self):
+        return f"{self.key} ({len(self.seen_ids)} seen)"

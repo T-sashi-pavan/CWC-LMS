@@ -213,3 +213,24 @@ class OfflineMeetList(APIView):
         resp = Response({"meets": meets, "active_count": len(meets)})
         resp["Cache-Control"] = "no-store"
         return resp
+
+
+class CronCheckSheetsView(APIView):
+    """GET /api/cron/check-sheets/: refreshes Jobs & Offline Meets sheets and sends push alerts for new rows."""
+
+    permission_classes = [AllowAny]
+
+    def get(self, request):
+        import os
+        from .offline_meets_sheet import get_offline_meets
+
+        secret = os.environ.get("CRON_SECRET", "").strip()
+        if secret:
+            auth = request.headers.get("Authorization", "")
+            token = auth.replace("Bearer ", "").strip() or request.query_params.get("secret", "").strip()
+            if token != secret:
+                return Response({"detail": "Unauthorized"}, status=401)
+
+        jobs = sheet_jobs()
+        meets = get_offline_meets()
+        return Response({"ok": True, "jobs_count": len(jobs), "offline_meets_count": len(meets)})
