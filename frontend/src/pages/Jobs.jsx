@@ -147,6 +147,28 @@ export default function Jobs() {
   const count = (id) => matches.filter((j) => levelOf(j) === id).length
   const list = matches.filter((j) => levelOf(j) === level)
 
+  // Deep link from Home: /jobs?job=<id> -> reveal, scroll to and highlight that card
+  const targetId = params.get('job')
+  const [flash, setFlash] = useState(null)
+  useEffect(() => {
+    if (!targetId || !Array.isArray(all)) return undefined
+    const job = all.find((j) => String(j.id) === targetId)
+    if (!job) return undefined
+    const jl = levelOf(job)
+    if (jl !== level) { setParams(jl === 'fresher' ? { job: targetId } : { level: jl, job: targetId }, { replace: true }); return undefined }
+    const idx = list.findIndex((j) => String(j.id) === targetId)
+    if (idx >= shown) { setShown(idx + 1); return undefined }
+    const t = setTimeout(() => {
+      const el = document.getElementById(`job-${targetId}`)
+      if (!el) return
+      el.scrollIntoView({ behavior: 'smooth', block: 'center' })
+      setFlash(targetId)
+    }, 150)
+    const off = setTimeout(() => setFlash(null), 3200)
+    return () => { clearTimeout(t); clearTimeout(off) }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [targetId, all, level, shown])
+
   return (
     <>
       <PageHead eyebrow="Opportunities" title="Job openings">
@@ -199,7 +221,7 @@ export default function Jobs() {
               {list.slice(0, shown).map((j) => {
                 const skills = j.skills || []
                 return (
-                  <article key={j.id} className={`card job job--row job--click ${j.locked ? 'card--locked' : ''}`}
+                  <article key={j.id} id={`job-${j.id}`} className={`card job job--row job--click ${j.locked ? 'card--locked' : ''} ${String(flash) === String(j.id) ? 'job--flash' : ''}`}
                     role="button" tabIndex={0} aria-label={`View details: ${j.title} at ${j.company}`}
                     onClick={() => setOpen(j)}
                     onKeyDown={(e) => { if ((e.key === 'Enter' || e.key === ' ') && e.target === e.currentTarget) { e.preventDefault(); setOpen(j) } }}>

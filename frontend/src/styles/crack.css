@@ -1643,3 +1643,26 @@
     border-radius: 10px;
   }
 }
+
+/* Home job cards link to the matching card on /jobs */
+a.job--link { color: inherit; text-decoration: none; transition: transform 0.18s, border-color 0.18s; }
+a.job--link:hover { transform: translateY(-2px); border-color: var(--orange); }
+.job--flash { animation: job-flash 3s ease-out; }
+@keyframes job-flash {
+  0%, 60% { box-shadow: 0 0 0 3px var(--orange); border-color: var(--orange); }
+  100% { box-shadow: 0 0 0 0 transparent; }
+}
+
+/* Mobile: notification bubble pinned inside the viewport, compact */
+.push-bubble--fixed {
+  position: fixed;
+  right: auto;
+  z-index: 200;
+  padding: 10px 12px;
+  gap: 6px;
+  border-radius: 14px;
+}
+.push-bubble--fixed::before { right: auto; left: var(--tail, 20px); }
+.push-bubble--fixed strong { font-size: 12.5px; }
+.push-bubble--fixed p { font-size: 11px; }
+.push-bubble--fixed .push-bubble__btn { padding: 6px 10px; font-size: 12px; }

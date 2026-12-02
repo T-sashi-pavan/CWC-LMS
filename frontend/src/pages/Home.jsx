@@ -65,13 +65,18 @@ export default function Home() {
             {(list) => (
               <div className="grid">
                 {list.slice(0, 4).map((j) => (
-                  <div key={j.id} className="card job">
+                  <Link
+                    key={j.id}
+                    className="card job job--link"
+                    to={`/jobs?${j.level === 'experienced' ? 'level=experienced&' : ''}job=${encodeURIComponent(j.id)}`}
+                    aria-label={`View ${j.title} at ${j.company}`}
+                  >
                     <div>
                       <h3>{j.title}</h3>
                       <p className="muted">{j.company} · {j.location}</p>
                     </div>
                     {j.locked ? <Lock /> : <span className="chip">{j.salary || j.job_type}</span>}
-                  </div>
+                  </Link>
                 ))}
               </div>
             )}

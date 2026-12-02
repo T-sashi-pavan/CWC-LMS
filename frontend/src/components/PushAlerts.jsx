@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import Icon from './Icon.jsx'
 import { api } from '../lib/api.js'
 import { useToast } from '../context/ToastContext.jsx'
@@ -25,6 +25,7 @@ export default function PushAlerts() {
   const [sub, setSub] = useState(null)
   const [open, setOpen] = useState(false)
   const [busy, setBusy] = useState(false)
+  const [pos, setPos] = useState(null)
 
   useEffect(() => {
     if (!VAPID_KEY || typeof window === 'undefined') return undefined
@@ -78,6 +79,23 @@ export default function PushAlerts() {
       document.removeEventListener('mousedown', onDoc)
       document.removeEventListener('keydown', onKey)
     }
+  }, [open])
+
+  // On phones, pin the bubble to the viewport (clamped) and aim its tail at the bell
+  useLayoutEffect(() => {
+    if (!open || !wrapRef.current) { setPos(null); return undefined }
+    const place = () => {
+      const vw = window.innerWidth
+      if (vw > 640) { setPos(null); return }
+      const r = wrapRef.current.getBoundingClientRect()
+      const width = Math.min(250, vw - 24)
+      const left = Math.max(12, Math.min(r.right - width + 6, vw - width - 12))
+      const tail = Math.max(14, Math.min(r.left + r.width / 2 - left - 6, width - 26))
+      setPos({ top: r.bottom + 10, left, width, tail })
+    }
+    place()
+    window.addEventListener('resize', place)
+    return () => window.removeEventListener('resize', place)
   }, [open])
 
   if (!supported) return null
@@ -138,7 +156,12 @@ export default function PushAlerts() {
       </button>
 
       {open && (
-        <div className="push-bubble" role="dialog" aria-label="Push notifications">
+        <div
+          className={`push-bubble ${pos ? 'push-bubble--fixed' : ''}`}
+          role="dialog"
+          aria-label="Push notifications"
+          style={pos ? { top: pos.top, left: pos.left, width: pos.width, '--tail': `${pos.tail}px` } : undefined}
+        >
           <button type="button" className="push-bubble__x" onClick={() => setOpen(false)} aria-label="Close">×</button>
           <strong>{sub ? 'Job & Meet Alerts Active' : 'Turn on Job & Meet Alerts'}</strong>
           <p>{sub ? 'You will receive instant alerts on this device.' : 'Get notified instantly when new jobs or offline meets go live.'}</p>
