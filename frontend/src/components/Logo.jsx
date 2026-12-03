@@ -121,6 +121,7 @@ export function MarkName() {
     <div className="markname">
       <strong>CWC Ecosystem</strong>
       <span>CAREER WITH CHAITANYA</span>
+      <small className="markname__tag">Your next role starts here</small>
     </div>
   )
 }

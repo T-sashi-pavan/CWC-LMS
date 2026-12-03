@@ -10,7 +10,7 @@ export default function Footer() {
       <div className="footer__in">
         <div className="footer__brand">
           <Link to="/" className="brand" aria-label="Career with Chaitanya home"><Logo size={40} /><Wordmark /></Link>
-          <p className="muted">Roadmaps, mock interviews and guidance to help you land your first offer letter.</p>
+          <p className="muted"><strong>Your next role starts here.</strong> Roadmaps, mock interviews and career guidance.</p>
           <SocialLinks />
         </div>
         <nav className="footer__col" aria-label="Explore">

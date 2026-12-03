@@ -18,10 +18,10 @@ export const SITE = {
 // Lengths follow Bing's checks: titles up to about 65 characters, descriptions 110 to 155.
 export const PAGES = {
   '/': {
-    title: 'CWC Ecosystem | Career with Chaitanya – Courses & Jobs',
-    description: 'CWC Ecosystem by Career with Chaitanya: free video courses, role roadmaps, mock interviews, open mic meets and fresh job openings for freshers.',
+    title: 'CWC Ecosystem | Career with Chaitanya – Your next role starts here',
+    description: 'CWC Ecosystem by Career with Chaitanya — Your next role starts here. Free video courses, role roadmaps, mock interviews, open mic meets and job openings.',
     h1: 'CWC Ecosystem – Career with Chaitanya',
-    text: 'Learn, practise and get hired. Video courses, role roadmaps, mock interviews and a friendly open mic, guided by Chaitanya.',
+    text: 'Your next role starts here. Video courses, role roadmaps, mock interviews and a friendly open mic, guided by Chaitanya.',
     priority: '1.0',
   },
   '/roadmaps': {

@@ -9,7 +9,7 @@ export default function About() {
   return (
     <>
       <PageHead eyebrow="About us" title="CWC Ecosystem">
-        We help students and freshers turn learning into a first offer letter.
+        Your next role starts here — practical roadmaps, courses, mock interviews, and career guidance.
       </PageHead>
 
       <div className="grid grid--3">

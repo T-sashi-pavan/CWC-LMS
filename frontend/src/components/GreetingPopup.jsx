@@ -80,7 +80,7 @@ export default function GreetingPopup() {
             <h2 className="welc__title">CWC Ecosystem</h2>
             <p className="welc__alias">Career with Chaitanya</p>
           </header>
-          <p className="welc__sub">Tell us where you are in your career so we can show the right track.</p>
+          <p className="welc__sub">Your next role starts here — tell us where you are in your career.</p>
           <div className="persona-grid">
             {PERSONAS.map((p) => (
               <button key={p.id} type="button" onClick={() => pickPersona(p)} className="persona-card">
