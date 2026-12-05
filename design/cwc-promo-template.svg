@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1080" viewBox="0 0 1080 1080">
+  <title>CWC Ecosystem promo template</title>
+  <!-- LAYER 1: background colour (change fill to recolour) -->
+  <g id="background">
+    <rect id="bg-color" width="1080" height="1080" fill="#B9500F"/>
+    <g id="bg-stripes" stroke="#ffffff" stroke-opacity="0.07" stroke-width="3"><line x1="-200" y1="1080" x2="200" y2="0"/><line x1="-70" y1="1080" x2="330" y2="0"/><line x1="60" y1="1080" x2="460" y2="0"/><line x1="190" y1="1080" x2="590" y2="0"/><line x1="320" y1="1080" x2="720" y2="0"/><line x1="450" y1="1080" x2="850" y2="0"/><line x1="580" y1="1080" x2="980" y2="0"/><line x1="710" y1="1080" x2="1110" y2="0"/><line x1="840" y1="1080" x2="1240" y2="0"/><line x1="970" y1="1080" x2="1370" y2="0"/><line x1="1100" y1="1080" x2="1500" y2="0"/><line x1="1230" y1="1080" x2="1630" y2="0"/><line x1="1360" y1="1080" x2="1760" y2="0"/><line x1="1490" y1="1080" x2="1890" y2="0"/></g>
+  </g>
+  <!-- LAYER 2: logo (vector, every part is its own path) -->
+  <g id="logo" transform="translate(540 330) scale(5.2) translate(-50 -58)" fill="none" stroke-linecap="butt" stroke-linejoin="round">
+    <circle id="logo-glow" cx="50" cy="50" r="21" fill="#E0782E" opacity="0.35"/>
+    <path id="logo-left-C" d="M45.1 18.4A28 28 0 0 0 32.8 68.1C38 73.5 40 80 41 88" stroke="#1B1815" stroke-width="7"/>
+    <path id="logo-right-C" d="M54.9 18.4A28 28 0 0 1 67.2 68.1C62 73.5 60 80 59 88" stroke="#F4EDE1" stroke-width="7"/>
+    <path id="logo-wire-1" d="M43 58L46.5 90" stroke="#1B1815" stroke-width="2.4"/>
+    <path id="logo-wire-2" d="M57 58L53.5 90" stroke="#1B1815" stroke-width="2.4"/>
+    <path id="logo-W" d="M36 37L43 58L50 43L57 58L64 37" stroke="#1B1815" stroke-width="5.5"/>
+    <path id="logo-base-1" d="M38 90H62" stroke="#1B1815" stroke-width="4.2" stroke-linecap="round"/>
+    <path id="logo-base-2" d="M42 97H58" stroke="#1B1815" stroke-width="4.2" stroke-linecap="round"/>
+    <path id="logo-base-3" d="M46 104H54" stroke="#1B1815" stroke-width="4.2" stroke-linecap="round"/>
+    <path id="logo-ray-1" d="M22.3 30.0L17.1 27.0" stroke="#1B1815" stroke-width="3.6" stroke-linecap="round"/>
+    <path id="logo-ray-2" d="M34.0 18.3L31.0 13.1" stroke="#1B1815" stroke-width="3.6" stroke-linecap="round"/>
+    <path id="logo-ray-3" d="M50.0 11.0L50.0 1.0" stroke="#F4EDE1" stroke-width="3.6" stroke-linecap="round"/>
+    <path id="logo-ray-4" d="M66.0 18.3L69.0 13.1" stroke="#F4EDE1" stroke-width="3.6" stroke-linecap="round"/>
+    <path id="logo-ray-5" d="M77.7 30.0L82.9 27.0" stroke="#F4EDE1" stroke-width="3.6" stroke-linecap="round"/>
+  </g>
+  <!-- LAYER 3: editable text. Font: Poppins (falls back to Segoe UI / Arial) -->
+  <g id="text" text-anchor="middle" fill="#ffffff" font-family="Poppins, 'Segoe UI', Arial, sans-serif">
+    <text id="headline" x="540" y="760" font-size="92" font-weight="700">CWC Ecosystem</text>
+    <text id="tagline" x="540" y="860" font-size="48" font-weight="400">Your next role starts here</text>
+  </g>
+</svg>

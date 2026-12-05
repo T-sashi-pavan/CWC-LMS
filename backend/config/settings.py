@@ -149,9 +149,20 @@ JOBS_SHEET_TTL = int(os.environ.get("JOBS_SHEET_TTL", "5") or 5)  # seconds an e
 OFFLINE_MEETS_SHEET_URL = os.environ.get("OFFLINE_MEETS_SHEET_URL", "").strip()
 OFFLINE_MEETS_SHEET_TTL = int(os.environ.get("OFFLINE_MEETS_SHEET_TTL", "5") or 5)
 
+COURSES_SHEET_URL = os.environ.get("COURSES_SHEET_URL", "").strip()
+COURSES_SHEET_TTL = int(os.environ.get("COURSES_SHEET_TTL", "5") or 5)
+
 VAPID_PUBLIC_KEY = os.environ.get("VAPID_PUBLIC_KEY", "").strip()
 VAPID_PRIVATE_KEY = os.environ.get("VAPID_PRIVATE_KEY", "").strip()
 VAPID_CLAIM_EMAIL = os.environ.get("VAPID_CLAIM_EMAIL", "mailto:admin@cwcecosystem.com").strip()
+
+# ---------- Google Apps Script webhooks for CWC forms ----------
+FORMS_WEBHOOKS = {
+    "plan": os.environ.get("FORMS_WEBHOOK_PLAN", "").strip(),
+    "simulator": os.environ.get("FORMS_WEBHOOK_SIMULATOR", "").strip(),
+    "online_meet": os.environ.get("FORMS_WEBHOOK_ONLINE_MEET", "").strip(),
+    "offline_meet": os.environ.get("FORMS_WEBHOOK_OFFLINE_MEET", "").strip(),
+}
 
 # ---------- CORS / CSRF ----------
 CORS_ALLOWED_ORIGINS = env_list("CORS_ALLOWED_ORIGINS", "http://localhost:5173")

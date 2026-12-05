@@ -13,6 +13,13 @@ export async function api(path, options = {}) {
   const headers = { ...(await authHeader()), ...(options.headers || {}) }
   if (options.body && !headers['Content-Type']) headers['Content-Type'] = 'application/json'
   const res = await fetch(`${BASE}${path}`, { ...options, headers })
-  if (!res.ok) throw new Error(`Request failed (${res.status})`)
+  if (!res.ok) {
+    let msg = `Request failed (${res.status})`
+    try {
+      const err = await res.json()
+      if (err?.detail) msg = err.detail
+    } catch { /* keep status fallback */ }
+    throw new Error(msg)
+  }
   return res.json()
 }

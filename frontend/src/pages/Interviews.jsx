@@ -1,5 +1,6 @@
+import { useState } from 'react'
 import Icon from '../components/Icon.jsx'
-import { SIMULATOR_FORM } from '../data/plans.js'
+import FormModal from '../components/FormModal.jsx'
 
 const INCLUDED = [
   { icon: 'mic', title: 'Personalized 1-on-1 mock interview', text: 'An individual interview built around your target job role, experience level and preparation needs.' },
@@ -25,8 +26,7 @@ const WHO = [
 ]
 
 export default function Interviews() {
-  // Booking is handled through the registration form (opens in a new tab).
-  const form = { href: SIMULATOR_FORM, target: '_blank', rel: 'noopener noreferrer' }
+  const [openForm, setOpenForm] = useState(false)
   return (
     <>
       <section className="mockhero">
@@ -37,7 +37,7 @@ export default function Interviews() {
             Get interview-ready, evaluated, and referred. Experience a realistic role-specific interview, structured evaluation, and actionable feedback to close your skill gaps.
           </p>
         </div>
-        <a className="btn btn--lg" {...form}>Book your mock interview <Icon name="arrow" size={18} /></a>
+        <button type="button" className="btn btn--lg" onClick={() => setOpenForm(true)}>Book your mock interview <Icon name="arrow" size={18} /></button>
       </section>
 
       <section className="section">
@@ -81,8 +81,10 @@ export default function Interviews() {
       <section className="bigcta">
         <h2>Ready to test your interview skills?</h2>
         <p>Book your 1-on-1 mock interview and get a structured evaluation</p>
-        <div className="hero__cta"><a className="btn btn--lg" {...form}>Book now</a></div>
+        <div className="hero__cta"><button type="button" className="btn btn--lg" onClick={() => setOpenForm(true)}>Book now</button></div>
       </section>
+
+      <FormModal formKey={openForm ? 'simulator' : null} onClose={() => setOpenForm(false)} />
     </>
   )
 }

@@ -12,7 +12,7 @@ import { ActivityChart, Badges, Resume, StatTiles } from '../components/dash.jsx
 import Logo, { MarkName } from '../components/Logo.jsx'
 import RoadmapShowcase from '../components/RoadmapShowcase.jsx'
 import Journey from '../components/Journey.jsx'
-import JobsTicker from '../components/JobsSpotlight.jsx'
+import JobsTicker, { CoursesHighlightBanner } from '../components/JobsSpotlight.jsx'
 import BadgeCelebration from '../components/Confetti.jsx'
 
 export default function Home() {
@@ -37,6 +37,8 @@ export default function Home() {
             <MarkName />
           </div>
         </section>
+
+        <CoursesHighlightBanner />
 
         <StatTiles s={s} />
         <Journey personal done={s.journey} />

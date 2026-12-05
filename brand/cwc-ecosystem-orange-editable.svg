@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 1080" width="1080" height="1080">
+  <defs>
+    <clipPath id="canvasClip">
+      <rect x="0" y="0" width="1080" height="1080"/>
+    </clipPath>
+  </defs>
+
+  <!-- Layer 1: Background -->
+  <g id="Background">
+    <rect x="0" y="0" width="1080" height="1080" fill="#B34D10"/>
+  </g>
+
+  <!-- Layer 2: Subtle Diagonal Pattern -->
+  <g id="Diagonal_Pattern" clip-path="url(#canvasClip)" stroke="#A2430C" stroke-width="2" fill="none">
+    <line x1="-1080" y1="1080" x2="-626" y2="0"/>
+    <line x1="-950" y1="1080" x2="-496" y2="0"/>
+    <line x1="-820" y1="1080" x2="-366" y2="0"/>
+    <line x1="-690" y1="1080" x2="-236" y2="0"/>
+    <line x1="-560" y1="1080" x2="-106" y2="0"/>
+    <line x1="-430" y1="1080" x2="24" y2="0"/>
+    <line x1="-300" y1="1080" x2="154" y2="0"/>
+    <line x1="-170" y1="1080" x2="284" y2="0"/>
+    <line x1="-40" y1="1080" x2="414" y2="0"/>
+    <line x1="90" y1="1080" x2="544" y2="0"/>
+    <line x1="220" y1="1080" x2="674" y2="0"/>
+    <line x1="350" y1="1080" x2="804" y2="0"/>
+    <line x1="480" y1="1080" x2="934" y2="0"/>
+    <line x1="610" y1="1080" x2="1064" y2="0"/>
+    <line x1="740" y1="1080" x2="1194" y2="0"/>
+    <line x1="870" y1="1080" x2="1324" y2="0"/>
+    <line x1="1000" y1="1080" x2="1454" y2="0"/>
+  </g>
+
+  <!-- Layer 3: Lightbulb Logo Mark (Vector Paths) -->
+  <g id="Logo_Mark" transform="translate(350, 115) scale(0.719697)">
+    <g transform="translate(-36 36) scale(6)">
+      <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="50" cy="50" r="21" fill="#FFF5EB" opacity="0.16"/>
+        <path d="M45.1 18.4A28 28 0 0 0 32.8 68.1C38 73.5 40 80 41 88" stroke="#1B1815" stroke-width="7" stroke-linecap="butt"/>
+        <path d="M54.9 18.4A28 28 0 0 1 67.2 68.1C62 73.5 60 80 59 88" stroke="#FFF5EB" stroke-width="7" stroke-linecap="butt"/>
+        <path d="M43 58L46.5 90" stroke="#1B1815" stroke-width="2.4"/>
+        <path d="M57 58L53.5 90" stroke="#1B1815" stroke-width="2.4"/>
+        <path d="M36 37L43 58L50 43L57 58L64 37" stroke="#1B1815" stroke-width="5.5"/>
+        <path d="M38 90H62" stroke="#1B1815" stroke-width="4.2"/>
+        <path d="M42 97H58" stroke="#1B1815" stroke-width="4.2"/>
+        <path d="M46 104H54" stroke="#1B1815" stroke-width="4.2"/>
+        <path d="M22.3 30.0L17.1 27.0" stroke="#1B1815" stroke-width="3.6"/>
+        <path d="M34.0 18.3L31.0 13.1" stroke="#1B1815" stroke-width="3.6"/>
+        <path d="M50.0 11.0L50.0 1.0" stroke="#FFF5EB" stroke-width="3.6"/>
+        <path d="M66.0 18.3L69.0 13.1" stroke="#FFF5EB" stroke-width="3.6"/>
+        <path d="M77.7 30.0L82.9 27.0" stroke="#FFF5EB" stroke-width="3.6"/>
+      </g>
+    </g>
+  </g>
+
+  <!-- Layer 4: Editable Title Text -->
+  <g id="Title_Text">
+    <text x="540" y="720" text-anchor="middle" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="88" font-weight="700" fill="#FFFAF5">CWC Ecosystem</text>
+  </g>
+
+  <!-- Layer 5: Editable Tagline Text (Paragraph Weight) -->
+  <g id="Tagline_Text">
+    <text x="540" y="820" text-anchor="middle" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="44" font-weight="400" fill="#FFF2E6">Your next role starts here</text>
+  </g>
+</svg>
+

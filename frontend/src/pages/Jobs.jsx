@@ -13,6 +13,15 @@ const DAY = 86400000
 
 // 'YYYY-MM-DD' -> a local Date (no timezone shift)
 const toDate = (s) => { if (!s) return null; const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d) }
+const isoLocal = (offsetDays = 0) => {
+  const d = new Date()
+  d.setHours(0, 0, 0, 0)
+  d.setDate(d.getDate() - offsetDays)
+  const y = d.getFullYear()
+  const m = String(d.getMonth() + 1).padStart(2, '0')
+  const day = String(d.getDate()).padStart(2, '0')
+  return `${y}-${m}-${day}`
+}
 const fmt = (s, long) => { const d = toDate(s); return d ? d.toLocaleDateString('en-IN', { day: 'numeric', month: 'short', ...(long ? { year: 'numeric' } : {}) }) : '' }
 const daysAgo = (s) => { const d = toDate(s); if (!d) return Infinity; const t = new Date(); t.setHours(0, 0, 0, 0); return Math.round((t - d) / DAY) }
 // "Hyderabad / Remote" or "Pune, Maharashtra" -> ['Hyderabad', 'Remote'] so each city is its own filter value
@@ -20,9 +29,9 @@ const places = (loc) => (loc || '').split(/[,/|;()]| or /i).map((x) => x.trim())
 
 const RECENT = [
   { id: '', label: 'Any date' },
-  { id: 'r2', label: 'Last 2 days', max: 2 },
   { id: 'r7', label: 'Last 7 days', max: 7 },
   { id: 'r14', label: 'Last 14 days', max: 14 },
+  { id: 'r30', label: 'Last 30 days', max: 30 },
 ]
 
 const isMobileBrowser = () => typeof navigator !== 'undefined' && /Mobi|Android|iPhone|iPad|iPod/i.test(navigator.userAgent)
@@ -128,6 +137,15 @@ export default function Jobs() {
     }
   }, [all])
 
+  const lastThreeDays = useMemo(() => ([
+    { value: isoLocal(0), label: `Today (${fmt(isoLocal(0))})` },
+    { value: isoLocal(1), label: `Yesterday (${fmt(isoLocal(1))})` },
+    { value: isoLocal(2), label: `Day before yesterday (${fmt(isoLocal(2))})` },
+  ]), [])
+
+  const isPresetOrLastThree = !f.date || RECENT.some((r) => r.id === f.date) || lastThreeDays.some((d) => d.value === f.date)
+  const isExactDate = /^\d{4}-\d{2}-\d{2}$/.test(f.date)
+
   const matches = useMemo(() => {
     const list = Array.isArray(all) ? all : []
     const q = f.q.trim().toLowerCase()
@@ -191,16 +209,24 @@ export default function Jobs() {
 
             <div className="jobfilters" role="search">
               <input className="jobfilters__q" type="search" placeholder="Search role, company or skill" value={f.q} onChange={set('q')} aria-label="Search jobs" />
-              <select value={f.date} onChange={set('date')} aria-label="Posted date">
-                <optgroup label="Posted">
+              <select value={isPresetOrLastThree ? f.date : '__custom__'} onChange={(e) => { if (e.target.value !== '__custom__') set('date')(e) }} aria-label="Posted date">
+                <optgroup label="Main filters">
                   {RECENT.map((r) => <option key={r.id} value={r.id}>{r.label}</option>)}
                 </optgroup>
-                {options.dates.length > 0 && (
-                  <optgroup label="On a specific day">
-                    {options.dates.map((d) => <option key={d} value={d}>{fmt(d, true)}</option>)}
-                  </optgroup>
-                )}
+                <optgroup label="Last 3 days">
+                  {lastThreeDays.map((d) => <option key={d.value} value={d.value}>{d.label}</option>)}
+                </optgroup>
+                {!isPresetOrLastThree && <option value="__custom__">{fmt(f.date, true)}</option>}
               </select>
+              <input
+                className="jobfilters__cal"
+                type="date"
+                max={isoLocal(0)}
+                value={isExactDate ? f.date : ''}
+                onChange={set('date')}
+                aria-label="Pick a specific date from calendar"
+                title="Calendar: pick any specific date"
+              />
               <select value={f.loc} onChange={set('loc')} aria-label="Location">
                 <option value="">All locations</option>
                 {options.locs.map((p) => <option key={p} value={p}>{p}</option>)}

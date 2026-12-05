@@ -1,4 +1,5 @@
-import { NavLink, Outlet } from 'react-router-dom'
+import { useEffect, useState } from 'react'
+import { NavLink, Outlet, useLocation } from 'react-router-dom'
 import Logo, { Wordmark } from './Logo.jsx'
 import Icon from './Icon.jsx'
 import ThemeToggle from './ThemeToggle.jsx'
@@ -21,6 +22,9 @@ const TABS = [
 
 export default function AppLayout({ children }) {
   const { demo } = useAuth()
+  const [menuOpen, setMenuOpen] = useState(false)
+  const { pathname } = useLocation()
+  useEffect(() => { setMenuOpen(false) }, [pathname])
   useReveal()
 
   return (
@@ -35,7 +39,7 @@ export default function AppLayout({ children }) {
             <Wordmark />
           </NavLink>
 
-          <nav className="tabs" aria-label="Main">
+          <nav className={`tabs ${menuOpen ? 'is-open' : ''}`} aria-label="Main">
             {TABS.map((t) => (t.dropdown ? (
               t.dropdown === 'hub'
                 ? <NavDropdown key="hub" label="Courses Hub" items={COURSES_HUB} />
@@ -45,6 +49,7 @@ export default function AppLayout({ children }) {
                 key={t.to}
                 to={t.to}
                 end={t.end}
+                onClick={() => setMenuOpen(false)}
                 className={({ isActive }) => `tab ${t.pro ? 'tab--pro' : ''} ${isActive ? 'is-active' : ''}`}
               >
                 {t.pro && <Icon name="sparkle" size={14} />}
@@ -57,6 +62,15 @@ export default function AppLayout({ children }) {
             <PushAlerts />
             <ThemeToggle />
             <ProfileMenu />
+            <button
+              type="button"
+              className="nav-burger"
+              aria-label={menuOpen ? 'Close menu' : 'Open menu'}
+              aria-expanded={menuOpen}
+              onClick={() => setMenuOpen((o) => !o)}
+            >
+              {menuOpen ? '×' : <Icon name="menu" size={18} />}
+            </button>
           </div>
         </div>
       </header>

@@ -1,6 +1,8 @@
+import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { PageHead } from '../components/ui.jsx'
 import Icon from '../components/Icon.jsx'
+import FormModal from '../components/FormModal.jsx'
 import { PLANS, PLAN_ROWS } from '../data/plans.js'
 
 function Cell({ v }) {
@@ -10,6 +12,7 @@ function Cell({ v }) {
 }
 
 export default function FresherCourses() {
+  const [selectedPlan, setSelectedPlan] = useState('')
   return (
     <>
       <div className="track-switch" role="tablist" aria-label="Course track">
@@ -40,9 +43,9 @@ export default function FresherCourses() {
                   </li>
                 ))}
               </ul>
-              <a className={`btn btn--lg cplan__cta ${p.best ? '' : 'btn--outline'}`} href={p.form} target="_blank" rel="noopener noreferrer">
+              <button type="button" className={`btn btn--lg cplan__cta ${p.best ? '' : 'btn--outline'}`} onClick={() => setSelectedPlan(p.name)}>
                 Click to start <Icon name="arrow" size={18} />
-              </a>
+              </button>
             </article>
           ))}
         </div>
@@ -51,6 +54,12 @@ export default function FresherCourses() {
           They are not a guarantee of an interview, internship or job offer. Company drives are simulations unless stated otherwise.
         </p>
       </section>
+
+      <FormModal
+        formKey={selectedPlan ? 'plan' : null}
+        contextNote={selectedPlan ? `Selected plan: ${selectedPlan}` : ''}
+        onClose={() => setSelectedPlan('')}
+      />
     </>
   )
 }

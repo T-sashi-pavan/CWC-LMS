@@ -9,7 +9,9 @@ urlpatterns = [
     path("jobs/", views.JobList.as_view()),
     path("offline-meets/", views.OfflineMeetList.as_view()),
     path("cron/check-sheets/", views.CronCheckSheetsView.as_view()),
+    path("forms/submit/", views.GoogleFormSubmitView.as_view()),
     path("testimonials/", views.TestimonialList.as_view()),
     path("courses/members/", views.MemberCourses.as_view()),
+    path("courses/sheet/", views.SheetCourseList.as_view()),
     path("plans/", views.PlanList.as_view()),
 ]

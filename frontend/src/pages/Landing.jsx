@@ -11,7 +11,7 @@ import { StudentStories } from '../components/StudentStories.jsx'
 import HiredStudents from '../components/HiredStudents.jsx'
 import LinkedInPosts from '../components/LinkedInPosts.jsx'
 import { FeatureCards, CrackPreview } from '../components/HomeSections.jsx'
-import JobsTicker from '../components/JobsSpotlight.jsx'
+import JobsTicker, { CoursesHighlightBanner } from '../components/JobsSpotlight.jsx'
 
 const SIGNUP = '/login?mode=signup'
 
@@ -60,6 +60,8 @@ export default function Landing() {
           </div>
         </div>
       </section>
+
+      <CoursesHighlightBanner />
 
       <section className="strip" aria-label="At a glance">
         <div><strong>Free</strong><span>video lessons</span></div>

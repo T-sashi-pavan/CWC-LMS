@@ -201,6 +201,21 @@ class MemberCourses(APIView):
         return resp
 
 
+class SheetCourseList(APIView):
+    """GET /api/courses/sheet/: free Drive-linked courses from COURSES_SHEET_URL."""
+
+    permission_classes = [AllowAny]
+
+    def get(self, request):
+        from .courses_sheet import gate_course_links, get_sheet_courses
+
+        authed = bool(getattr(request.user, "is_authenticated", False))
+        courses = gate_course_links(get_sheet_courses(), authed)
+        resp = Response(courses)
+        resp["Cache-Control"] = "no-store"
+        return resp
+
+
 class OfflineMeetList(APIView):
     """GET /api/offline-meets/: active offline meets from OFFLINE_MEETS_SHEET_URL."""
 
@@ -222,6 +237,7 @@ class CronCheckSheetsView(APIView):
 
     def get(self, request):
         import os
+        from .courses_sheet import get_sheet_courses
         from .offline_meets_sheet import get_offline_meets
 
         secret = os.environ.get("CRON_SECRET", "").strip()
@@ -233,4 +249,28 @@ class CronCheckSheetsView(APIView):
 
         jobs = sheet_jobs()
         meets = get_offline_meets()
-        return Response({"ok": True, "jobs_count": len(jobs), "offline_meets_count": len(meets)})
+        courses = get_sheet_courses()
+        return Response({
+            "ok": True,
+            "jobs_count": len(jobs),
+            "offline_meets_count": len(meets),
+            "courses_count": len(courses),
+        })
+
+
+class GoogleFormSubmitView(APIView):
+    """POST /api/forms/submit/: submit native CWC modal answers to mentor's Apps Script webhook or Google Forms."""
+
+    permission_classes = [AllowAny]
+
+    def post(self, request):
+        from .google_forms import submit_google_form
+
+        form_key = (request.data.get("form_key") or "").strip()
+        form_title = (request.data.get("form_title") or "").strip()
+        answers = request.data.get("answers") or {}
+        fields = request.data.get("fields") or {}
+        ok, err = submit_google_form(form_key, answers, fields=fields, form_title=form_title)
+        if not ok:
+            return Response({"detail": err}, status=400)
+        return Response({"ok": True})

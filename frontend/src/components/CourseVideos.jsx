@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import { SectionHead } from './ui.jsx'
 import Icon from './Icon.jsx'
 import { Embed, PlayIcon, Thumb } from './VideoModal.jsx'
@@ -14,26 +14,35 @@ import { FREE_PER_COURSE, PLAYLISTS, PUBLIC_COURSES, TOTAL_HOURS, TOTAL_VIDEOS, 
 export default function CourseVideos({ track = false, gated = false }) {
   const p = useProgress()
   const { user } = useAuth()
+  const navigate = useNavigate()
   // Members-only courses (LangGraph...) come from the API after login; visitors never receive them.
   const [members, setMembers] = useState([])
+  const [sheetCourses, setSheetCourses] = useState([])
   useEffect(() => {
     if (!user || gated) { setMembers([]); return undefined }
     let live = true
     api('/courses/members/').then((d) => { if (live && Array.isArray(d)) setMembers(d) }).catch(() => {})
     return () => { live = false }
   }, [user, gated])
+  useEffect(() => {
+    let live = true
+    api('/courses/sheet/').then((d) => { if (live && Array.isArray(d)) setSheetCourses(d) }).catch(() => {})
+    return () => { live = false }
+  }, [user])
   const ALL = gated ? PLAYLISTS : [...PLAYLISTS, ...members]
-  const list = gated ? PLAYLISTS.filter((c) => PUBLIC_COURSES.includes(c.label)) : ALL
-  const hidden = PLAYLISTS.length - list.length
+  const baseList = gated ? PLAYLISTS.filter((c) => PUBLIC_COURSES.includes(c.label)) : ALL
+  const list = [...baseList, ...sheetCourses]
+  const hidden = PLAYLISTS.length - baseList.length
   const [local, setLocal] = useState({ course: list[0].id, idx: 0 })
   const [playing, setPlaying] = useState(false)
 
   const pos = track ? p.last : local
   const course = list.find((c) => c.id === pos.course) || list[0]
-  const visible = gated ? course.videos.slice(0, FREE_PER_COURSE) : course.videos   // what a visitor can see at all
-  const idx = Math.min(Math.max(pos.idx || 0, 0), visible.length - 1)
-  const cur = visible[idx]
-  const more = course.videos.length - visible.length
+  const isDrive = Boolean(course.drive_course)
+  const visible = isDrive ? (course.videos || []) : (gated ? course.videos.slice(0, FREE_PER_COURSE) : course.videos)   // what a visitor can see at all
+  const idx = Math.min(Math.max(pos.idx || 0, 0), Math.max(visible.length - 1, 0))
+  const cur = visible[idx] || { id: '', title: 'Class 1', coming_soon: true }
+  const more = isDrive ? 0 : (course.videos.length - visible.length)
   const watched = new Set(track ? p.watched[course.id] || [] : [])
 
   const playerBoxRef = useRef(null)
@@ -144,12 +153,18 @@ export default function CourseVideos({ track = false, gated = false }) {
           {list.map((c) => {
             const on = c.id === course.id
             const done = (p.watched[c.id] || []).length
+            const thumb = c.drive_course || (c.members && !c.videos[0]?.poster)
+              ? <span className="cnav__mem"><Icon name={c.locked ? 'lock' : 'sparkle'} size={20} /></span>
+              : <img src={c.videos[0].poster || ytThumb(c.videos[0].id)} alt={`${c.label} course preview`} loading="lazy" width="96" height="54" />
+            const sub = c.drive_course
+              ? (c.locked ? 'Login now' : 'Class playlist')
+              : (track ? `${c.members ? 'Members only' : `${done} watched`}` : 'Playlist')
             return (
               <button key={c.id} role="tab" aria-selected={on} className={`cnav__tab ${on ? 'is-on' : ''}`} onClick={() => { go(c.id, 0); setPlaying(false) }}>
-                <span className="cnav__thumb">{c.members && !c.videos[0].poster ? <span className="cnav__mem"><Icon name="sparkle" size={20} /></span> : <img src={c.videos[0].poster || ytThumb(c.videos[0].id)} alt={`${c.label} course preview`} loading="lazy" width="96" height="54" />}</span>
+                <span className="cnav__thumb">{thumb}</span>
                 <span className="cnav__txt">
                   <strong>{c.label}</strong>
-                  <small>{track ? `${c.members ? 'Members only' : `${done} watched`}` : 'Playlist'}{c.lang ? ` · ${c.lang}` : ''}</small>
+                  <small>{sub}{c.lang ? ` · ${c.lang}` : ''}</small>
                 </span>
               </button>
             )
@@ -166,7 +181,31 @@ export default function CourseVideos({ track = false, gated = false }) {
       <div className="cv2">
         <div className="cv2__main">
           <div className="ratio cv__player" ref={playerBoxRef}>
-            {!course.members ? (
+            {isDrive ? (
+              <div className="vc__poster cv__drive">
+                {course.locked || !user ? (
+                  <div className="cv__drive-in">
+                    <span className="eyebrow">Free Course · Login Required</span>
+                    <h3>{course.label}</h3>
+                    <p className="muted">Log in (it&apos;s free) to access {course.label} class videos on Google Drive.</p>
+                    <Link to="/login?mode=signup" className="btn">Login now <Icon name="arrow" size={16} /></Link>
+                  </div>
+                ) : (
+                  <div className="cv__drive-in">
+                    <span className="eyebrow">Free Course · Google Drive</span>
+                    <h3>{course.label}</h3>
+                    {course.blurb && <p className="muted">{course.blurb}</p>}
+                    {cur.coming_soon || !cur.drive_url ? (
+                      <span className="chip">{cur.title} · Coming soon</span>
+                    ) : (
+                      <a href={cur.drive_url} target="_blank" rel="noopener noreferrer" className="btn">
+                        Open {cur.title} on Drive <Icon name="arrow" size={16} />
+                      </a>
+                    )}
+                  </div>
+                )}
+              </div>
+            ) : !course.members ? (
               playing ? <Embed ref={ytRef} yt={cur.id} title={cur.title} jsApi onLoad={subscribeYt} /> : (
                 <button className="vc__poster" onClick={() => play(course.id, idx)} aria-label={`Play: ${cur.title}`}>
                   <Thumb yt={cur.id} />
@@ -232,6 +271,44 @@ export default function CourseVideos({ track = false, gated = false }) {
             <ol className="cvl__list">
               {visible.map((x, k) => {
                 const on = k === idx
+                if (isDrive) {
+                  if (x.coming_soon) {
+                    return (
+                      <li key={x.id + k}>
+                        <div className="cvl__item is-soon" aria-disabled="true">
+                          <span className="cvl__no">{k + 1}</span>
+                          <span className="cvl__thumb"><span className="cvl__nothumb"><Icon name="clock" size={18} /></span></span>
+                          <span className="cvl__txt">
+                            <strong>{x.title}</strong>
+                            <small className="cvl__soon-tag">Coming soon</small>
+                          </span>
+                        </div>
+                      </li>
+                    )
+                  }
+                  const handleDriveClick = () => {
+                    if (course.locked || !user) {
+                      navigate('/login?mode=signup')
+                      return
+                    }
+                    go(course.id, k)
+                    if (x.drive_url) window.open(x.drive_url, '_blank', 'noopener,noreferrer')
+                  }
+                  return (
+                    <li key={x.id + k}>
+                      <button type="button" className={`cvl__item ${on ? 'is-on' : ''}`} onClick={handleDriveClick} aria-current={on}>
+                        <span className="cvl__no">{k + 1}</span>
+                        <span className="cvl__thumb">
+                          <span className="cvl__nothumb"><Icon name={course.locked || !user ? 'lock' : 'sparkle'} size={18} /></span>
+                        </span>
+                        <span className="cvl__txt">
+                          <strong>{x.title}</strong>
+                          <small className="muted">{course.locked || !user ? 'Login now' : 'Open on Drive ↗'}</small>
+                        </span>
+                      </button>
+                    </li>
+                  )
+                }
                 return (
                   <li key={x.id + k}>
                     <button className={`cvl__item ${on ? 'is-on' : ''}`} onClick={() => play(course.id, k)} aria-current={on}>

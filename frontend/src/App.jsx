@@ -23,7 +23,7 @@ import Courses from './pages/Courses.jsx'
 import SiteLayout from './components/PublicLayout.jsx'
 import Seo from './components/Seo.jsx'
 import GreetingPopup from './components/GreetingPopup.jsx'
-import { JobsNudge } from './components/JobsSpotlight.jsx'
+import { AlertNudges } from './components/JobsSpotlight.jsx'
 import { SimulatorNudge } from './components/SimulatorSpotlight.jsx'
 import InstallPrompt from './components/InstallPrompt.jsx'
 import { useAuth } from './context/AuthContext.jsx'
@@ -70,7 +70,7 @@ export default function App() {
     <AfterLogin />
     <Seo />
     <GreetingPopup />
-    <JobsNudge />
+    <AlertNudges />
     <SimulatorNudge />
     <InstallPrompt />
     <Routes>

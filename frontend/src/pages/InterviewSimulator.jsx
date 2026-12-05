@@ -1,11 +1,12 @@
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { progress } from '../lib/progress.js'
 import { PageHead, SectionHead } from '../components/ui.jsx'
+import FormModal from '../components/FormModal.jsx'
 import { ROUNDS } from '../data/homeContent.js'
-import { SIMULATOR_FORM } from '../data/plans.js'
 
 export default function InterviewSimulator() {
+  const [openForm, setOpenForm] = useState(false)
   useEffect(() => { progress.visit('simulator') }, [])
   return (
     <>
@@ -32,10 +33,12 @@ export default function InterviewSimulator() {
         <h2>Ready to take the first round?</h2>
         <p>Register for the Interview Simulator and get honest, rubric-based feedback.</p>
         <div className="hero__cta">
-          <a className="btn btn--lg" href={SIMULATOR_FORM} target="_blank" rel="noopener noreferrer">Register now</a>
+          <button type="button" className="btn btn--lg" onClick={() => setOpenForm(true)}>Register now</button>
           <Link className="btn btn--cream btn--lg" to="/interviews">Start practising</Link>
         </div>
       </section>
+
+      <FormModal formKey={openForm ? 'simulator' : null} onClose={() => setOpenForm(false)} />
     </>
   )
 }

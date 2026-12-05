@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import { PageHead, SectionHead } from '../components/ui.jsx'
 import Icon from '../components/Icon.jsx'
 import MediaModal from '../components/MediaModal.jsx'
+import FormModal from '../components/FormModal.jsx'
 import { StoryCarousel } from '../components/StudentStories.jsx'
 import { PlayIcon } from '../components/VideoModal.jsx'
 import { useApi } from '../lib/useApi.js'
@@ -23,7 +24,7 @@ function Host({ s, size = 40 }) {
     : <span className="sv-av sv-av--init" style={{ width: size, height: size }}>{s.name[0]}</span>
 }
 
-function OnlineMeets({ title, note, kind, items }) {
+function OnlineMeets({ title, note, kind, items, onReserve }) {
   return (
     <section className="section">
       <SectionHead eyebrow={kind} title={title} sub={note} />
@@ -38,9 +39,9 @@ function OnlineMeets({ title, note, kind, items }) {
             <div className="ticket__body">
               <h3>{m.place}</h3>
               <p className="muted">{m.text}</p>
-              <a className="btn btn--sm" href={m.form} target="_blank" rel="noopener noreferrer">
+              <button type="button" className="btn btn--sm" onClick={onReserve}>
                 Reserve a spot <Icon name="arrow" size={15} />
-              </a>
+              </button>
             </div>
           </article>
         ))}
@@ -49,7 +50,7 @@ function OnlineMeets({ title, note, kind, items }) {
   )
 }
 
-function OfflineMeets({ formUrl }) {
+function OfflineMeets({ onReserve }) {
   const { data, loading } = useApi('/offline-meets/')
   const meets = data?.meets || []
   const hasMeets = meets.length > 0
@@ -86,9 +87,9 @@ function OfflineMeets({ formUrl }) {
                 <h3>{m.city || 'Offline Meet'}</h3>
                 <p className="muted">{m.location || 'Venue details to be shared.'}</p>
                 <div className="ticket__actions">
-                  <a className="btn btn--sm" href={formUrl} target="_blank" rel="noopener noreferrer">
+                  <button type="button" className="btn btn--sm" onClick={() => onReserve(m)}>
                     Reserve a spot <Icon name="arrow" size={15} />
-                  </a>
+                  </button>
                   {m.map_link && (
                     <a className="btn btn--sm btn--outline" href={m.map_link} target="_blank" rel="noopener noreferrer">
                       View map <Icon name="arrow" size={14} />
@@ -124,6 +125,7 @@ function OfflineMeets({ formUrl }) {
 export default function OpenMic() {
   const [rec, setRec] = useState(null)   // index into RECORDINGS
   const [shot, setShot] = useState(null) // index into photos
+  const [activeForm, setActiveForm] = useState(null)
   useEffect(() => { progress.visit('openmic') }, [])
 
   const stepRec = useCallback((d) => setRec((i) => (i + d + RECORDINGS.length) % RECORDINGS.length), [])
@@ -202,9 +204,9 @@ export default function OpenMic() {
         </div>
       </section>
 
-      <OnlineMeets title="Join an online meet" note="Join from anywhere." kind="Online" items={OPEN_MIC.online} />
+      <OnlineMeets title="Join an online meet" note="Join from anywhere." kind="Online" items={OPEN_MIC.online} onReserve={() => setActiveForm({ key: 'online_meet' })} />
 
-      <OfflineMeets formUrl={OPEN_MIC.offlineForm} />
+      <OfflineMeets onReserve={(m) => setActiveForm({ key: 'offline_meet', note: `${m.city} · ${m.date} (${m.timing})` })} />
 
       <section className="section">
         <SectionHead eyebrow="Offline meets" title="More moments" sub="Tap a photo to see it full size." />
@@ -219,6 +221,7 @@ export default function OpenMic() {
 
       <MediaModal item={recItem} onClose={() => setRec(null)} onPrev={RECORDINGS.length > 1 ? () => stepRec(-1) : undefined} onNext={RECORDINGS.length > 1 ? () => stepRec(1) : undefined} />
       <MediaModal item={lightbox} onClose={() => setShot(null)} onPrev={() => stepShot(-1)} onNext={() => stepShot(1)} />
+      <FormModal formKey={activeForm?.key || null} contextNote={activeForm?.note || ''} onClose={() => setActiveForm(null)} />
     </>
   )
 }
