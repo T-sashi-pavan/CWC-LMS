@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import Icon from './Icon.jsx'
 
@@ -9,35 +9,12 @@ const ROUNDS = [
   { n: '04', name: 'HR Round' },
   { n: '05', name: '1-to-1 Review' },
 ]
-const KEY = 'cwc_sim_nudge'
-const wasSeen = () => { try { return sessionStorage.getItem(KEY) === '1' } catch { return false } }
-const markSeen = () => { try { sessionStorage.setItem(KEY, '1') } catch { /* ignore */ } }
 const QUIET = ['/interview-simulator', '/interviews', '/login']
 
-// Floating pulsing dot beacon on bottom-right that morphs into a flagship 5-round Interview Mock card.
+// Floating pulsing dot beacon on bottom-right that opens manually when clicked by the user.
 export function SimulatorNudge() {
   const { pathname } = useLocation()
   const [expanded, setExpanded] = useState(false)
-
-  useEffect(() => {
-    if (wasSeen() || QUIET.includes(pathname)) return undefined
-    let collapseTimer
-    const showTimer = setTimeout(() => {
-      if (document.querySelector('.greet')) return
-      setExpanded(true)
-      // On mobile, auto-peek for 3 seconds then collapse back to the compact symbol
-      if (window.innerWidth <= 768) {
-        collapseTimer = setTimeout(() => {
-          setExpanded(false)
-          markSeen()
-        }, 3000)
-      }
-    }, 3500)
-    return () => {
-      clearTimeout(showTimer)
-      clearTimeout(collapseTimer)
-    }
-  }, [pathname])
 
   if (QUIET.includes(pathname)) return null
 
@@ -45,7 +22,6 @@ export function SimulatorNudge() {
     e.preventDefault()
     e.stopPropagation()
     setExpanded(false)
-    markSeen()
   }
 
   return (
