@@ -159,6 +159,43 @@
   color: var(--ink);
   cursor: default;
 }
+.cv__player--drive {
+  aspect-ratio: auto !important;
+  height: auto !important;
+  min-height: 250px;
+}
+.cv__player--drive .cv__drive {
+  position: relative;
+  inset: auto;
+  width: 100%;
+  min-height: 250px;
+  padding: 26px 18px;
+}
+.cnav__drive-thumb {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  background: linear-gradient(135deg, #241811 0%, #9b4312 100%);
+  color: #FFF7EC;
+}
+.cnav__drive-play {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: rgba(255, 255, 255, 0.16);
+}
+.cnav__drive-tag {
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  opacity: 0.9;
+}
 .cv__drive-in { display: flex; flex-direction: column; align-items: center; gap: 10px; max-width: 44ch; }
 .cv__drive-in h3 { margin: 0; font-size: clamp(20px, 2.5vw, 26px); }
 .cv__drive-in p { margin: 0 0 4px; font-size: 14px; line-height: 1.5; }

@@ -153,9 +153,16 @@ export default function CourseVideos({ track = false, gated = false }) {
           {list.map((c) => {
             const on = c.id === course.id
             const done = (p.watched[c.id] || []).length
-            const thumb = c.drive_course || (c.members && !c.videos[0]?.poster)
-              ? <span className="cnav__mem"><Icon name={c.locked ? 'lock' : 'sparkle'} size={20} /></span>
-              : <img src={c.videos[0].poster || ytThumb(c.videos[0].id)} alt={`${c.label} course preview`} loading="lazy" width="96" height="54" />
+            const thumb = c.drive_course
+              ? (
+                <span className="cnav__drive-thumb">
+                  <span className="cnav__drive-play"><Icon name={c.locked ? 'lock' : 'sparkle'} size={14} /></span>
+                  <span className="cnav__drive-tag">{c.locked ? 'LOGIN' : 'DRIVE'}</span>
+                </span>
+              )
+              : (c.members && !c.videos[0]?.poster
+                ? <span className="cnav__mem"><Icon name="sparkle" size={20} /></span>
+                : <img src={c.videos[0].poster || ytThumb(c.videos[0].id)} alt={`${c.label} course preview`} loading="lazy" width="96" height="54" />)
             const sub = c.drive_course
               ? (c.locked ? 'Login now' : 'Class playlist')
               : (track ? `${c.members ? 'Members only' : `${done} watched`}` : 'Playlist')
@@ -180,7 +187,7 @@ export default function CourseVideos({ track = false, gated = false }) {
 
       <div className="cv2">
         <div className="cv2__main">
-          <div className="ratio cv__player" ref={playerBoxRef}>
+          <div className={`ratio cv__player ${isDrive ? 'cv__player--drive' : ''}`} ref={playerBoxRef}>
             {isDrive ? (
               <div className="vc__poster cv__drive">
                 {course.locked || !user ? (

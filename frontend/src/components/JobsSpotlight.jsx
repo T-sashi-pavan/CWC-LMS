@@ -155,9 +155,15 @@ export function JobsNudge() {
 
   useEffect(() => {
     if (read() || QUIET.includes(pathname)) return undefined
-    const t = setTimeout(() => {
-      if (!document.querySelector('.greet')) setOpen(true) // never on top of the greeting poster
-    }, 2500)
+    let t
+    const tryShow = () => {
+      if (document.querySelector('.greet')) {
+        t = setTimeout(tryShow, 1000)
+        return
+      }
+      setOpen(true)
+    }
+    t = setTimeout(tryShow, 1800)
     return () => clearTimeout(t)
   }, [pathname])
 
