@@ -10,6 +10,7 @@ import CourseVideos from '../components/CourseVideos.jsx'
 import { StudentStories } from '../components/StudentStories.jsx'
 import HiredStudents from '../components/HiredStudents.jsx'
 import LinkedInPosts from '../components/LinkedInPosts.jsx'
+import InstagramReviews from '../components/InstagramReviews.jsx'
 import { FeatureCards, CrackPreview } from '../components/HomeSections.jsx'
 import JobsTicker, { CoursesHighlightBanner } from '../components/JobsSpotlight.jsx'
 
@@ -94,6 +95,7 @@ export default function Landing() {
       <StudentStories limit={5} cta />
 
       <LinkedInPosts seeAll />
+      <InstagramReviews seeAll />
 
       <section className="bigcta">
         <h2>Your next role starts here.</h2>

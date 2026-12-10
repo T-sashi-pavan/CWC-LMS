@@ -385,3 +385,60 @@
 .lms-popout { width: min(900px, 100%); padding: 18px; }
 .lms-popout__head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; padding-right: 34px; }
 .lms-doc--tall iframe { height: 72vh; }
+
+/* Ecosystem Batch 1 Instagram Reviews */
+.iggrid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+}
+.igcard {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 14px;
+}
+.igcard__frame {
+  width: 100%;
+  height: 460px;
+  border-radius: 14px;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  background: #fff;
+}
+.igcard__frame iframe {
+  width: 100%;
+  height: 100%;
+  border: 0;
+  display: block;
+}
+.igcard__body {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  flex: 1;
+}
+.igcard__body h3 { margin: 2px 0 0; font-size: 16.5px; line-height: 1.3; }
+.igcard__body p { margin: 0; font-size: 13.5px; line-height: 1.5; flex: 1; }
+.igcard__link { font-size: 13.5px; font-weight: 600; margin-top: 2px; }
+@media (max-width: 960px) {
+  .iggrid {
+    display: flex;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    gap: 12px;
+    margin-inline: -16px;
+    padding: 4px 16px 12px;
+    scrollbar-width: none;
+  }
+  .iggrid::-webkit-scrollbar { display: none; }
+  .igcard {
+    flex: 0 0 82%;
+    max-width: 340px;
+    scroll-snap-align: start;
+    padding: 12px;
+    gap: 10px;
+  }
+  .igcard__frame { height: 340px; }
+}

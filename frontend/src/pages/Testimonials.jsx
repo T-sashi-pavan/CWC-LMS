@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom'
 import { PageHead } from '../components/ui.jsx'
 import Icon from '../components/Icon.jsx'
 import LinkedInPosts from '../components/LinkedInPosts.jsx'
+import InstagramReviews from '../components/InstagramReviews.jsx'
 import HiredStudents from '../components/HiredStudents.jsx'
 import { StudentStories, StudentWall } from '../components/StudentStories.jsx'
 import { useAuth } from '../context/AuthContext.jsx'
@@ -17,6 +18,7 @@ export default function Testimonials() {
       <StudentStories title="Watch their stories" />
       <HiredStudents showMore={false} />
       <LinkedInPosts title="Our students on LinkedIn" sub="Students share their improvements and wins in their own posts." />
+      <InstagramReviews />
       <StudentWall />
 
       <section className="bigcta">

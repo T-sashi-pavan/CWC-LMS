@@ -7,6 +7,7 @@ import CourseVideos from '../components/CourseVideos.jsx'
 import { FeatureCards } from '../components/HomeSections.jsx'
 import HiredStudents from '../components/HiredStudents.jsx'
 import LinkedInPosts from '../components/LinkedInPosts.jsx'
+import InstagramReviews from '../components/InstagramReviews.jsx'
 import { StudentStories, StudentWall } from '../components/StudentStories.jsx'
 import { ActivityChart, Badges, Resume, StatTiles } from '../components/dash.jsx'
 import Logo, { MarkName } from '../components/Logo.jsx'
@@ -86,6 +87,7 @@ export default function Home() {
         </section>
 
         <LinkedInPosts seeAll />
+        <InstagramReviews seeAll />
       </div>
 
     </div>
