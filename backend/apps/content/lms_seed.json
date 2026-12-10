@@ -1,0 +1,902 @@
+{
+  "courses": [
+    {
+      "slug": "sql",
+      "title": "SQL Mastery",
+      "track": "Software & Data",
+      "blurb": "Complete SQL from basics, DDL/DML, Joins, Subqueries, Window Functions & Views to Projects.",
+      "rows": [
+        {
+          "module": "Orientation",
+          "class": "orientation class",
+          "topic": "orientation class",
+          "recording": "https://drive.google.com/file/d/1-HyShQjysvgVoJj8oRQDKGCbTpIbxZMf/view?usp=sharing",
+          "notes": "",
+          "task": "",
+          "extra": "",
+          "active": "yes"
+        },
+        {
+          "module": "Orientation",
+          "class": "to dos",
+          "topic": "to dos",
+          "recording": "https://drive.google.com/file/d/1r-GdmM9faY3XS-rsU5EW0RK5daRH6pfH/view?usp=sharing",
+          "notes": "",
+          "task": "",
+          "extra": "",
+          "active": "yes"
+        },
+        {
+          "module": "SQL Core",
+          "class": "SQL - intro",
+          "topic": "Introduction of sql types",
+          "recording": "https://drive.google.com/file/d/1kzPwkdocOLdUx2tAwZfpPkMWJNpX_rWg/view?usp=sharing",
+          "notes": "",
+          "task": "",
+          "extra": "",
+          "active": "yes"
+        },
+        {
+          "module": "SQL Core",
+          "class": "SQL class 2",
+          "topic": "Datatypes",
+          "recording": "https://drive.google.com/file/d/1nAjbw2TGJFNyJxonH7asVhhG8Gccb64v/view?usp=sharing",
+          "notes": "",
+          "task": "task\n============================\ncreate table for \n1. emp\n2. student\n3. amazon\n4. hospital\npractice number and string datatypes",
+          "extra": "",
+          "active": "yes"
+        },
+        {
+          "module": "SQL Core",
+          "class": "SQL Class 3",
+          "topic": "DDL Commands(Create,Alter,drop, Truncate)",
+          "recording": "https://drive.google.com/file/d/1KCD1vVOGvgijaMGASU9dbWnKxC0FoXmm/view?usp=sharing",
+          "notes": "",
+          "task": "Task \n===================\nCreate at least 5 table \nAdd two columns at last \nAdd two columns at middle \nAdd two columns at start \nRename the table name \nTruncate the table \nDrop the table \nDrop the database",
+          "extra": "",
+          "active": "yes"
+        },
+        {
+          "module": "SQL Core",
+          "class": "SQL class 4",
+          "topic": "DML commands(Insert,update,Delete),Operators Introduction",
+          "recording": "https://drive.google.com/file/d/1ZbqgJ2b4kiANWD4on8-508mKs6CG3a4C/view?usp=sharing",
+          "notes": "",
+          "task": "https://docs.google.com/document/d/1ubneXSSxP3LbYK46RR8U4pU7yhOH7IQhvYImrqoOnL0/edit?usp=drive_link",
+          "extra": "",
+          "active": "yes"
+        },
+        {
+          "module": "SQL Core",
+          "class": "SQL class 5",
+          "topic": "Operators(Arithmetic,Relational,Logical,membership,Identity),constraints",
+          "recording": "https://drive.google.com/file/d/1yoaj9EeEuDMBZEIGNYhxV0GyevepLRyn/view?usp=sharing",
+          "notes": "",
+          "task": "https://docs.google.com/document/d/1YT2863NkSuctmC1p0RxuMkL-ZLTbEbwmNOYMDDdp0v4/edit?usp=drivesdk",
+          "extra": "",
+          "active": "yes"
+        },
+        {
+          "module": "SQL Core",
+          "class": "SQL class 6",
+          "topic": "Clauses(where,order by, group by, having, limit,distinct), offset",
+          "recording": "https://drive.google.com/file/d/1SSw7pqrOLSIFr6SNZYUXMV-2QtdyMW49/view?usp=sharing",
+          "notes": "",
+          "task": "https://docs.google.com/document/d/1_mH_QdbGSDdMQegKNpz9RBm66OCnGQ4l/edit?usp=drive_link&ouid=102527566384413025756&rtpof=true&sd=true",
+          "extra": "https://docs.google.com/document/d/14kbv6Fg_GswaAx2UODxvKXTTVAfNCld3y0MhDKiPB5Y/edit?usp=drive_link",
+          "active": "yes"
+        },
+        {
+          "module": "SQL Core",
+          "class": "SQL class 7",
+          "topic": "Aggregate functions(sum,min,max,avg,count),keys(primary key,foreign key,composite key)",
+          "recording": "https://drive.google.com/file/d/1pqOnsmkLSt-bZ8CvagCbXWQ_MCTNDwUo/view?usp=sharing",
+          "notes": "",
+          "task": "https://docs.google.com/document/d/1dMw-xMgXb4JHNJkhLhYT68ZDObvR3eJD9JCmhfyweI8/edit?usp=sharing",
+          "extra": "",
+          "active": "yes"
+        },
+        {
+          "module": "SQL Core",
+          "class": "SQL class 8",
+          "topic": "How to check two tables connected,Joins(inner,left,right)",
+          "recording": "https://drive.google.com/file/d/10KbVsZbpbnLwmU3MAyegRtkdwt7J6hhd/view?usp=sharing",
+          "notes": "",
+          "task": "https://docs.google.com/document/d/1EFyz8tzRfp0NM7o28_MMqXMCom3t4CdG5yJZpg77stA/edit?usp=drive_link",
+          "extra": "",
+          "active": "yes"
+        },
+        {
+          "module": "SQL Core",
+          "class": "SQL class 9",
+          "topic": "Joins(outer,cross,self,natural),Extra operators(like)",
+          "recording": "https://drive.google.com/file/d/16eFwQefKZIB_3D6RIKWo9fiBGAifJdos/view?usp=sharing",
+          "notes": "",
+          "task": "https://docs.google.com/document/d/13Xk6araNy9ymCVMEweVi-5aBl7-T7AP8XA0jKqReRSw/edit?usp=drivesdk",
+          "extra": "",
+          "active": "yes"
+        },
+        {
+          "module": "SQL Core",
+          "class": "SQL class 10",
+          "topic": "Extra operators(As,Between,union,union all,intersect,except),About Snowflake",
+          "recording": "https://drive.google.com/file/d/1_RJUtKyrZj7ERoMEFstd8KW7SUNyhn7E/view?usp=sharing",
+          "notes": "",
+          "task": "https://docs.google.com/document/d/13Xk6araNy9ymCVMEweVi-5aBl7-T7AP8XA0jKqReRSw/edit?usp=drivesdk",
+          "extra": "",
+          "active": "yes"
+        },
+        {
+          "module": "SQL Core",
+          "class": "SQL class 11",
+          "topic": "Subqueries(single row,multi row, multi column)",
+          "recording": "https://drive.google.com/file/d/1FhHCjb5tcmqLxxytx4OzM_X4F6hgrbCw/view?usp=sharing",
+          "notes": "",
+          "task": "https://github.com/venkatagopigali/ECO_SYSTEM",
+          "extra": "",
+          "active": "yes"
+        },
+        {
+          "module": "SQL Core",
+          "class": "SQL class 12",
+          "topic": "Subqueries(nested ,correlated)",
+          "recording": "https://drive.google.com/file/d/1t_BE3qcxTBI43ELsj9EKe_ePBk8X-sC7/view?usp=sharing",
+          "notes": "",
+          "task": "",
+          "extra": "",
+          "active": "yes"
+        },
+        {
+          "module": "SQL Core",
+          "class": "SQL class 13",
+          "topic": "string functions",
+          "recording": "https://drive.google.com/file/d/1SW7snOFhH13Q3u56b50YbW5KAwGUL1dT/view?usp=sharing",
+          "notes": "",
+          "task": "",
+          "extra": "",
+          "active": "yes"
+        },
+        {
+          "module": "SQL Core",
+          "class": "SQL class 14",
+          "topic": "Problems on string functions",
+          "recording": "https://drive.google.com/file/d/1v1fAz8sqgJF6TaOTlZs6lvwmXY6JdqSX/view?usp=sharing",
+          "notes": "",
+          "task": "https://docs.google.com/document/d/1PMNU-tXIDvlJdrw1eOyv7P3ITxuLlHmN/edit?usp=sharing&ouid=102527566384413025756&rtpof=true&sd=true",
+          "extra": "",
+          "active": "yes"
+        },
+        {
+          "module": "SQL Core",
+          "class": "SQL class 15",
+          "topic": "Date Functions",
+          "recording": "https://drive.google.com/file/d/1thNtusq36Sw1nSbSVBs2tIPRvtGf3ViD/view?usp=sharing",
+          "notes": "",
+          "task": "",
+          "extra": "",
+          "active": "yes"
+        },
+        {
+          "module": "SQL Core",
+          "class": "SQL class 16",
+          "topic": "Problems on date functions",
+          "recording": "https://drive.google.com/file/d/1rBZUkougvYk8sgxt1HLdTLONahbCszkt/view?usp=sharing",
+          "notes": "",
+          "task": "",
+          "extra": "",
+          "active": "yes"
+        },
+        {
+          "module": "SQL Core",
+          "class": "SQL Class 17",
+          "topic": "window functions",
+          "recording": "https://drive.google.com/file/d/1gP3EgkorI6hqkXWPFcaWyUNPKhokHhj_/view?usp=sharing",
+          "notes": "",
+          "task": "https://docs.google.com/document/d/1aXxBfJUELcuUp9nsZ4omE-LlULDC9QmwX543r2H39IU/edit?usp=drivesdk",
+          "extra": "",
+          "active": "yes"
+        },
+        {
+          "module": "SQL Core",
+          "class": "SQL class 18",
+          "topic": "views",
+          "recording": "https://drive.google.com/file/d/1bQ0CPqcLKNRCxxtyi4PF369zvrGXYoBh/view?usp=sharing",
+          "notes": "",
+          "task": "",
+          "extra": "",
+          "active": "yes"
+        },
+        {
+          "module": "SQL Core",
+          "class": "SQL class 19",
+          "topic": "Stored Procedures",
+          "recording": "https://drive.google.com/file/d/1FqBCXReASxWqdRhEiwunLeTRcj_UwcY_/view?usp=sharing",
+          "notes": "",
+          "task": "",
+          "extra": "",
+          "active": "yes"
+        },
+        {
+          "module": "SQL Core",
+          "class": "SQL class 20",
+          "topic": "Procedures with parameter types(in,out,inout) and index concept",
+          "recording": "https://drive.google.com/file/d/1Ilca4VqXTLUNTJZ1PjTngMELGsg8Ub6L/view?usp=sharing",
+          "notes": "",
+          "task": "",
+          "extra": "",
+          "active": "yes"
+        },
+        {
+          "module": "SQL Core",
+          "class": "SQL class 21",
+          "topic": "Triggers",
+          "recording": "https://drive.google.com/file/d/1Cppve9yLmKFybkCUCg_LmJ7ouD2mgvd0/view?usp=sharing",
+          "notes": "",
+          "task": "",
+          "extra": "",
+          "active": "yes"
+        },
+        {
+          "module": "SQL Core",
+          "class": "SQL class 22",
+          "topic": "TCL,DCL",
+          "recording": "https://drive.google.com/file/d/1a3PlJfrP_3Zl20EZonQ62CX843xgD--u/view?usp=sharing",
+          "notes": "",
+          "task": "",
+          "extra": "",
+          "active": "yes"
+        },
+        {
+          "module": "SQL Projects",
+          "class": "SQL project",
+          "topic": "SQL project",
+          "recording": "https://drive.google.com/file/d/1v_-0vYhvk6l8dlEJlVNvc0XTkWbKMT0m/view?usp=sharing",
+          "notes": "",
+          "task": "",
+          "extra": "",
+          "active": "yes"
+        },
+        {
+          "module": "SQL Projects",
+          "class": "SQL project 2",
+          "topic": "SQL project 2",
+          "recording": "https://drive.google.com/file/d/1QKsmc1MqUOS7ZJ8T0nETyKwDg1WKHKMK/view",
+          "notes": "",
+          "task": "",
+          "extra": "",
+          "active": "yes"
+        }
+      ]
+    },
+    {
+      "slug": "english",
+      "title": "English & Career Skills",
+      "track": "Placement Prep",
+      "blurb": "Self introduction, project explanation, and LinkedIn optimization sessions.",
+      "rows": [
+        {
+          "module": "Career & Communication",
+          "class": "Session 1",
+          "topic": "Self intro and project explanation",
+          "recording": "https://drive.google.com/file/d/1O8qWltBpdJ_nRjAsjzzwH6UYF1PfYsvW/view",
+          "notes": "",
+          "task": "",
+          "extra": "",
+          "active": "yes"
+        },
+        {
+          "module": "Career & Communication",
+          "class": "Session 2",
+          "topic": "Linkedin Optimization",
+          "recording": "https://drive.google.com/file/d/18wqRFyJH1-J-1FtYrxaWj1n4SUDqEves/view",
+          "notes": "",
+          "task": "",
+          "extra": "",
+          "active": "yes"
+        },
+        {
+          "module": "Career & Communication",
+          "class": "Session 3",
+          "topic": "How to give self Introduction",
+          "recording": "https://drive.google.com/file/d/1DyqfEqGxXR-Fhi77hv82bDKNeFNbyj90/view?usp=sharing",
+          "notes": "",
+          "task": "",
+          "extra": "",
+          "active": "yes"
+        }
+      ]
+    },
+    {
+      "slug": "aptitude",
+      "title": "Aptitude & Reasoning",
+      "track": "Placement Prep",
+      "blurb": "9 placement-focused Aptitude modules with video recordings, study notes, and practice tasks.",
+      "rows": [
+        {
+          "module": "Number System",
+          "class": "Number System \u2014 Part 1",
+          "topic": "Number System",
+          "recording": "https://drive.google.com/file/d/1oRp-S069V7Jvg7UzUy4CqmI1BjJYAXYK/view",
+          "notes": "https://docs.google.com/document/d/1eDs1vVbwW6snORvkQlxF2rr5YAv-110w/edit?usp=drive_link&ouid=111961226246885261790&rtpof=true&sd=true",
+          "task": "https://docs.google.com/document/d/1ksz0dAkYCRMzU7UVJU0GbqQvXpIzqv4C/edit?usp=drive_link&ouid=111961226246885261790&rtpof=true&sd=true",
+          "extra": "",
+          "active": "yes"
+        },
+        {
+          "module": "Number System",
+          "class": "Number System \u2014 Part 2",
+          "topic": "Number System",
+          "recording": "https://drive.google.com/file/d/1J2BffM98gJLUTL-tbHJjuXbMNNXD_VEp/view?userstoinvite=none",
+          "notes": "",
+          "task": "",
+          "extra": "",
+          "active": "yes"
+        },
+        {
+          "module": "Number system(Remainder theorem and number series)",
+          "class": "Number system(Remainder theorem and number series) \u2014 Part 1",
+          "topic": "Number system(Remainder theorem and number series)",
+          "recording": "https://drive.google.com/file/d/1ZiC9jb6phz8Oe1orsJoZo2cv1w-chfp7/view",
+          "notes": "",
+          "task": "https://docs.google.com/document/d/1smCLPzM97EtzuWyHonHtS3hOevlwVMU_/edit?usp=sharing&ouid=111961226246885261790&rtpof=true&sd=true",
+          "extra": "",
+          "active": "yes"
+        },
+        {
+          "module": "Problems on number system",
+          "class": "Problems on number system \u2014 Part 1",
+          "topic": "Problems on number system",
+          "recording": "https://drive.google.com/file/d/1V8euy1aR-9C4F-qMyP7QNhgfstfyMQkJ/view",
+          "notes": "https://docs.google.com/document/d/1_Yz5Z4qWR197Bl9BSJtTmpCqx88o0nJv/edit?usp=drive_link&ouid=111961226246885261790&rtpof=true&sd=true",
+          "task": "https://docs.google.com/document/d/1vhuP9oYpwmaFAH4kNcCOh0bi6EafNPwa/edit?usp=sharing&ouid=111961226246885261790&rtpof=true&sd=true",
+          "extra": "",
+          "active": "yes"
+        },
+        {
+          "module": "Problems on number system",
+          "class": "Problems on number system \u2014 Part 2",
+          "topic": "Problems on number system",
+          "recording": "https://drive.google.com/file/d/1hj3YuFXrnfwvXrvm4LOBYO94jj7lAxWY/view",
+          "notes": "",
+          "task": "https://docs.google.com/document/d/1c4ZcZJlYAmuU7dnqoKBllU3eTliV7s0a/edit?usp=drive_link&ouid=111961226246885261790&rtpof=true&sd=true",
+          "extra": "",
+          "active": "yes"
+        },
+        {
+          "module": "Problems on number system",
+          "class": "Problems on number system \u2014 Part 3",
+          "topic": "Problems on number system",
+          "recording": "https://drive.google.com/file/d/1v8OStK1zpects8hVeMtYnncc_Cp_DAyP/view",
+          "notes": "",
+          "task": "https://docs.google.com/document/d/1PEoj37smuLvsMGQrVBiTXkBp7cP3GdYd/edit?usp=drive_link&ouid=111961226246885261790&rtpof=true&sd=true",
+          "extra": "",
+          "active": "yes"
+        },
+        {
+          "module": "Simplifications",
+          "class": "Simplifications \u2014 Part 1",
+          "topic": "Simplifications",
+          "recording": "https://drive.google.com/file/d/1iEhxXXGLm33Hai-S0Qj4y6G11J0EXrdI/view",
+          "notes": "https://docs.google.com/document/d/1qYpRooCQ2iuMu6gtF-1C-i1T67Q8u6fl/edit?usp=drive_link&ouid=111961226246885261790&rtpof=true&sd=true",
+          "task": "https://docs.google.com/document/d/1z8_izRD4YGDWoEAK__1rn-evNSWAvEYS/edit?usp=sharing&ouid=111961226246885261790&rtpof=true&sd=true",
+          "extra": "",
+          "active": "yes"
+        },
+        {
+          "module": "Simplifications",
+          "class": "Simplifications \u2014 Part 2",
+          "topic": "Simplifications",
+          "recording": "https://drive.google.com/file/d/1hkkH_nE2LMEP5H8UEjFyCJbLgSNQWjfR/view",
+          "notes": "",
+          "task": "https://docs.google.com/document/d/1lO2p36gvSKLLr-Qg0At1q0AQGfNfNsTu/edit?usp=drive_link&ouid=111961226246885261790&rtpof=true&sd=true",
+          "extra": "",
+          "active": "yes"
+        },
+        {
+          "module": "Simplifications",
+          "class": "Simplifications \u2014 Part 3",
+          "topic": "Simplifications",
+          "recording": "https://drive.google.com/file/d/1cWHJ8kL8QtwRhuQDZK5kzSFOMeBOp50L/view",
+          "notes": "",
+          "task": "https://docs.google.com/document/d/12ojfJM6wlbsF0v_wEyKJetjSZidw8clS/edit?usp=drive_link&ouid=111961226246885261790&rtpof=true&sd=true",
+          "extra": "",
+          "active": "yes"
+        },
+        {
+          "module": "Algebra",
+          "class": "Algebra \u2014 Part 1",
+          "topic": "Algebra",
+          "recording": "https://drive.google.com/file/d/1rydfO9PTCf-3CdGv0oBP8Y3KOKtrQEZG/view",
+          "notes": "https://docs.google.com/document/d/190xEhboa7dRptk6ITUPxfvClwXq34fcr/edit?usp=sharing&ouid=111961226246885261790&rtpof=true&sd=true",
+          "task": "https://docs.google.com/document/d/1xdmntynUj1Eu7QUWoUQAikNjH1oLQg_C/edit?usp=drive_link&ouid=111961226246885261790&rtpof=true&sd=true",
+          "extra": "",
+          "active": "yes"
+        },
+        {
+          "module": "Algebra",
+          "class": "Algebra \u2014 Part 2",
+          "topic": "Algebra",
+          "recording": "https://drive.google.com/file/d/1G1DruOxGsoKrMr-32vhZV07vg-JjKMUM/view",
+          "notes": "",
+          "task": "https://docs.google.com/document/d/1iPoty36WSJ1QtUslV-N1LIoRcZjnyIkH/edit?usp=sharing&ouid=111961226246885261790&rtpof=true&sd=true",
+          "extra": "",
+          "active": "yes"
+        },
+        {
+          "module": "LCM & HCF",
+          "class": "LCM & HCF \u2014 Part 1",
+          "topic": "LCM & HCF",
+          "recording": "https://drive.google.com/file/d/1Bmcy1ImMmyYYieG9pTyfHNDkW2qLNUEZ/view",
+          "notes": "https://docs.google.com/document/d/1Y6W3LTG-gH-RAD-ZskbN_SXJtCuPkdi2/edit?usp=sharing&ouid=111961226246885261790&rtpof=true&sd=true",
+          "task": "https://docs.google.com/document/d/1M9JjBrDMlQKE8b2ruvCgPOhotcwk5LX8/edit?usp=drive_link&ouid=111961226246885261790&rtpof=true&sd=true",
+          "extra": "",
+          "active": "yes"
+        },
+        {
+          "module": "LCM & HCF",
+          "class": "LCM & HCF \u2014 Part 2",
+          "topic": "LCM & HCF",
+          "recording": "https://drive.google.com/file/d/1gC2qDRLVfNM2NsnJbuX2aTijM86ypdpf/view",
+          "notes": "",
+          "task": "https://docs.google.com/document/d/1VEVMdfsJWDiLGLOuUXri9c0YLmCEG8H3/edit?usp=drive_link&ouid=111961226246885261790&rtpof=true&sd=true",
+          "extra": "",
+          "active": "yes"
+        },
+        {
+          "module": "LCM & HCF",
+          "class": "LCM & HCF \u2014 Part 3",
+          "topic": "LCM & HCF",
+          "recording": "https://drive.google.com/file/d/1lSN7ZSyreh4f4dFpYoNoHfMtyZGMd3pe/view",
+          "notes": "",
+          "task": "https://docs.google.com/document/d/13u1TPgFcVoJwdD4PZ0lu244hM2mIwucu/edit?usp=sharing&ouid=111961226246885261790&rtpof=true&sd=true",
+          "extra": "",
+          "active": "yes"
+        },
+        {
+          "module": "Ratio and Proportions",
+          "class": "Ratio and Proportions \u2014 Part 1",
+          "topic": "Ratio and Proportions",
+          "recording": "https://drive.google.com/file/d/1jd0h0ItuiL6rnI300pH_bPXDz1iChsVg/view",
+          "notes": "https://docs.google.com/document/d/1mlu4ML8DV8MgrqdlispQoW56k0ojfmZV/edit?usp=drive_link&ouid=111961226246885261790&rtpof=true&sd=true",
+          "task": "https://docs.google.com/document/d/1eqEnlCizunjVKB-YSTCnsR9qjtDZfWsV/edit?usp=sharing&ouid=111961226246885261790&rtpof=true&sd=true",
+          "extra": "",
+          "active": "yes"
+        },
+        {
+          "module": "Ratio and Proportions",
+          "class": "Ratio and Proportions \u2014 Part 2",
+          "topic": "Ratio and Proportions",
+          "recording": "https://drive.google.com/file/d/1OvJ9az8f5middmekvLjGqv2cLMTgFgnW/view",
+          "notes": "",
+          "task": "https://docs.google.com/document/d/13-q8Z212BOMDtAR0dfx3j6TB_k_41_bh/edit?usp=sharing&ouid=111961226246885261790&rtpof=true&sd=true",
+          "extra": "",
+          "active": "yes"
+        },
+        {
+          "module": "Ratio and Proportions",
+          "class": "Ratio and Proportions \u2014 Part 3",
+          "topic": "Ratio and Proportions",
+          "recording": "https://drive.google.com/file/d/1dcA33XP0ZtW_T_1-Aym4VBlBiLFBSl_3/view",
+          "notes": "",
+          "task": "https://docs.google.com/document/d/1K7VWNvqSm_uLz-h3ZnjsOjyb8IHQTbUK/edit?usp=drive_link&ouid=111961226246885261790&rtpof=true&sd=true",
+          "extra": "",
+          "active": "yes"
+        },
+        {
+          "module": "Ratio and Proportions",
+          "class": "Ratio and Proportions \u2014 Part 4",
+          "topic": "Ratio and Proportions",
+          "recording": "https://drive.google.com/file/d/1_n6B9H_7MTWxZ22-y6zft19vSNZ-rzik/view",
+          "notes": "",
+          "task": "https://docs.google.com/document/d/1oln96oPsYTSCjjkovr_-Sg_dCxoFLbNK/edit?usp=sharing&ouid=111961226246885261790&rtpof=true&sd=true",
+          "extra": "",
+          "active": "yes"
+        },
+        {
+          "module": "Averages",
+          "class": "Averages \u2014 Part 1",
+          "topic": "Averages",
+          "recording": "https://drive.google.com/file/d/1H85Zf0mJqKpLXtww2aPH5p_LINQDlEWV/view",
+          "notes": "https://docs.google.com/document/d/16V2uyGdgDRXEUs0n2qcpYF5ruBjkZH8u/edit?usp=sharing&ouid=111961226246885261790&rtpof=true&sd=true",
+          "task": "https://docs.google.com/document/d/1fs4Pb3HYvrOVHM277Qx6QK6XsG-g9alY/edit?usp=drive_link&ouid=111961226246885261790&rtpof=true&sd=true",
+          "extra": "",
+          "active": "yes"
+        },
+        {
+          "module": "Averages",
+          "class": "Averages \u2014 Part 2",
+          "topic": "Averages",
+          "recording": "https://drive.google.com/file/d/191O7MHKard__cuN7EObsGEl0rBv41CJC/view",
+          "notes": "",
+          "task": "https://docs.google.com/document/d/1BUlTdl_B-b9BbX00gbAiKt3jkeigiyQZ/edit?usp=sharing&ouid=111961226246885261790&rtpof=true&sd=true",
+          "extra": "",
+          "active": "yes"
+        },
+        {
+          "module": "Averages",
+          "class": "Averages \u2014 Part 3",
+          "topic": "Averages",
+          "recording": "https://drive.google.com/file/d/13MB0HVpOHxaEVT4_VxAzIMKRhCiIhBw6/view",
+          "notes": "",
+          "task": "https://docs.google.com/document/d/1fhDcViIXIP-RGcnqDCQw6wUATTu-63QS/edit?usp=sharing&ouid=111961226246885261790&rtpof=true&sd=true",
+          "extra": "",
+          "active": "yes"
+        },
+        {
+          "module": "Data Interpretation",
+          "class": "Data Interpretation \u2014 Part 1",
+          "topic": "Data Interpretation",
+          "recording": "https://drive.google.com/file/d/1bt6_gEcz7vE49C10RgasiH_YhZyfFmFc/view",
+          "notes": "",
+          "task": "",
+          "extra": "",
+          "active": "yes"
+        },
+        {
+          "module": "Percentages",
+          "class": "Percentages \u2014 Part 1",
+          "topic": "Percentages",
+          "recording": "https://drive.google.com/file/d/1MAg3KofPjhs4z20P6KiW3z4iBuPLQ3X1/view",
+          "notes": "https://docs.google.com/document/d/1l9rbAXnEricE8DcRBLJuE8gSXuY0d5aQ/edit?usp=sharing&ouid=111961226246885261790&rtpof=true&sd=true",
+          "task": "https://docs.google.com/document/d/16ZfMu3x_BEooQOGTtO6J2CFQNAfNgeew/edit?usp=sharing&ouid=111961226246885261790&rtpof=true&sd=true",
+          "extra": "",
+          "active": "yes"
+        },
+        {
+          "module": "Percentages",
+          "class": "Percentages \u2014 Part 2",
+          "topic": "Percentages",
+          "recording": "https://drive.google.com/file/d/1RJdNDqLcpgYOweZw_KDJiv_Sr8UC8WHt/view",
+          "notes": "",
+          "task": "https://docs.google.com/document/d/1_M3B0srYZ2Tc_J_OuZqjOR-KojPtLvQp/edit?usp=drive_link&ouid=111961226246885261790&rtpof=true&sd=true",
+          "extra": "",
+          "active": "yes"
+        },
+        {
+          "module": "Percentages",
+          "class": "Percentages \u2014 Part 3",
+          "topic": "Percentages",
+          "recording": "https://drive.google.com/file/d/1PyXCEe7hm3_5U_QJOQAaEbuN2wMJ4ua-/view",
+          "notes": "",
+          "task": "https://docs.google.com/document/d/1reo66HHnqmmFL9IYCvLlZMGaBcvQ9aC6/edit?usp=sharing&ouid=111961226246885261790&rtpof=true&sd=true",
+          "extra": "",
+          "active": "yes"
+        },
+        {
+          "module": "Percentages",
+          "class": "Percentages \u2014 Part 4",
+          "topic": "Percentages",
+          "recording": "https://drive.google.com/file/d/1Ri3ie3wuS9aw15AYmpBFUjpF7s1xmie0/view",
+          "notes": "",
+          "task": "https://docs.google.com/document/d/1RhqSgDIva-Yr08VRCQfKCX9gFl-q4lZW/edit?usp=drive_link&ouid=111961226246885261790&rtpof=true&sd=true",
+          "extra": "",
+          "active": "yes"
+        },
+        {
+          "module": "Profit and loss",
+          "class": "Profit and loss \u2014 Part 1",
+          "topic": "Profit and loss",
+          "recording": "https://drive.google.com/file/d/1Jic12ooDKN79P6gxnjHkXMJSORBdwsHK/view",
+          "notes": "",
+          "task": "https://docs.google.com/document/d/1AQUgEUh2qti0kR8iFpCSTwWOGzS9jmcn/edit?usp=sharing&ouid=111961226246885261790&rtpof=true&sd=true",
+          "extra": "",
+          "active": "yes"
+        },
+        {
+          "module": "Profit and loss",
+          "class": "Profit and loss \u2014 Part 2",
+          "topic": "Profit and loss",
+          "recording": "https://drive.google.com/file/d/1Y7A6Yt4WBJteQwoYfe8vnk6QipNCJfWs/view",
+          "notes": "",
+          "task": "https://docs.google.com/document/d/11qDRW0ynHI-y77_9PptmYL7o4lfvYtvv/edit?usp=sharing&ouid=111961226246885261790&rtpof=true&sd=true",
+          "extra": "",
+          "active": "yes"
+        },
+        {
+          "module": "Profit and loss",
+          "class": "Profit and loss \u2014 Part 3",
+          "topic": "Profit and loss",
+          "recording": "https://drive.google.com/file/d/1wkqJXfq2ZP3AeCw51HdTiXe-6zIK8ntC/view",
+          "notes": "",
+          "task": "https://docs.google.com/document/d/1zLeQejM550Evlsqt1Xf0k4CMq_YZv4Fr/edit?usp=sharing&ouid=111961226246885261790&rtpof=true&sd=true",
+          "extra": "",
+          "active": "yes"
+        }
+      ]
+    },
+    {
+      "slug": "python",
+      "title": "Python Full Course",
+      "track": "Software & Data",
+      "blurb": "24 structured Python classes from basics, loops & strings to data structures and functions.",
+      "rows": [
+        {
+          "module": "Python Programming",
+          "class": "Python class 1",
+          "topic": "Introduction to python",
+          "recording": "https://drive.google.com/file/d/10bL41dF4k7ti9MiZMNLUuEEIj5qMaOHX/view",
+          "notes": "",
+          "task": "",
+          "extra": "",
+          "active": "yes"
+        },
+        {
+          "module": "Python Programming",
+          "class": "Python class 2",
+          "topic": "Variable and its rules",
+          "recording": "https://drive.google.com/file/d/1t7QrPCCvXvkR6DGxBn-2eHFyJ4qv6qD_/view",
+          "notes": "",
+          "task": "",
+          "extra": "",
+          "active": "yes"
+        },
+        {
+          "module": "Python Programming",
+          "class": "Python class 3",
+          "topic": "Operators(Arithmetic)",
+          "recording": "https://drive.google.com/file/d/1mLlvHrI-7UXdA1WTV8YOQPblsdr6Y4An/view",
+          "notes": "",
+          "task": "",
+          "extra": "",
+          "active": "yes"
+        },
+        {
+          "module": "Python Programming",
+          "class": "Python class 4",
+          "topic": "Operators(Assignment,Relational,Logical)",
+          "recording": "https://drive.google.com/file/d/1zoY03ZYljftyEQZVzEFRT884Se5-AJcZ/view?usp=sharing",
+          "notes": "",
+          "task": "",
+          "extra": "",
+          "active": "yes"
+        },
+        {
+          "module": "Python Programming",
+          "class": "Python class 5",
+          "topic": "Operators(Membership,Bitwise)",
+          "recording": "https://drive.google.com/file/d/1Pc2o5BaCtU7d8aWdSS7KtzESB3d6LVB1/view",
+          "notes": "",
+          "task": "",
+          "extra": "",
+          "active": "yes"
+        },
+        {
+          "module": "Python Programming",
+          "class": "Python class 6",
+          "topic": "Operators(Bitwise,Ternary)",
+          "recording": "https://drive.google.com/file/d/1gp093GG2WUnqg1hMw_5yZ4N80BGVL_-b/view?usp=sharing",
+          "notes": "",
+          "task": "",
+          "extra": "",
+          "active": "yes"
+        },
+        {
+          "module": "Python Programming",
+          "class": "Python class 7",
+          "topic": "Conditional Statements(IF,IF ELSE)",
+          "recording": "https://drive.google.com/file/d/1foBBrOMglVDSaCjgrbONcBuf-DtHlDjS/view",
+          "notes": "",
+          "task": "",
+          "extra": "",
+          "active": "yes"
+        },
+        {
+          "module": "Python Programming",
+          "class": "Python class 8",
+          "topic": "Conditional Statements(If elif,if elif else,Nested if,match)",
+          "recording": "https://drive.google.com/file/d/1lnVcslxfTS8l0NgC8fTENye0xZwYWFB_/view",
+          "notes": "",
+          "task": "",
+          "extra": "",
+          "active": "yes"
+        },
+        {
+          "module": "Python Programming",
+          "class": "Python Class 9",
+          "topic": "Looping Statements-iteration,range,For,while",
+          "recording": "https://drive.google.com/file/d/1z-Ien9y9lv5iUIZvlgVfA5xP0mKSf3Yv/view",
+          "notes": "",
+          "task": "",
+          "extra": "",
+          "active": "yes"
+        },
+        {
+          "module": "Python Programming",
+          "class": "Python class 10",
+          "topic": "Looping Statements-For",
+          "recording": "https://drive.google.com/file/d/1NEZRhzHd-trSCO_BCx_ovLfcCndiM1MU/view",
+          "notes": "",
+          "task": "",
+          "extra": "",
+          "active": "yes"
+        },
+        {
+          "module": "Python Programming",
+          "class": "Python class 11",
+          "topic": "Nested for loop",
+          "recording": "https://drive.google.com/file/d/1_HaiyAvtnM0aBsnyfaC0yHs9WxUunwAv/view",
+          "notes": "",
+          "task": "",
+          "extra": "",
+          "active": "yes"
+        },
+        {
+          "module": "Python Programming",
+          "class": "Python class 12",
+          "topic": "While,Nested while loop",
+          "recording": "https://drive.google.com/file/d/108FJ2WMtnK8tFJ6yFQU462-4gNTl_1jJ/view",
+          "notes": "",
+          "task": "",
+          "extra": "",
+          "active": "yes"
+        },
+        {
+          "module": "Python Programming",
+          "class": "Python class 13",
+          "topic": "Control Statements",
+          "recording": "https://drive.google.com/file/d/1lpK04X4O5vsGYg_1XebIePKEHSAjAA62/view",
+          "notes": "",
+          "task": "",
+          "extra": "",
+          "active": "yes"
+        },
+        {
+          "module": "Python Programming",
+          "class": "Python class 14",
+          "topic": "Strings",
+          "recording": "https://drive.google.com/file/d/11rIPksB0XWLn44jdMlSpx4ITRFqOFhT7/view",
+          "notes": "",
+          "task": "",
+          "extra": "",
+          "active": "yes"
+        },
+        {
+          "module": "Python Programming",
+          "class": "Python class 15",
+          "topic": "String properties,indexing,slicing,methods",
+          "recording": "https://drive.google.com/file/d/1mu_L3jDvpr1D8HKRlbnlZOXDMiNy6cON/view",
+          "notes": "",
+          "task": "",
+          "extra": "",
+          "active": "yes"
+        },
+        {
+          "module": "Python Programming",
+          "class": "Python class 16",
+          "topic": "String Properties and problem solving on string methods",
+          "recording": "https://drive.google.com/file/d/1SXgaEfAiU575E8u8YbFkWCSMh4P4eOHH/view",
+          "notes": "",
+          "task": "",
+          "extra": "",
+          "active": "yes"
+        },
+        {
+          "module": "Python Programming",
+          "class": "Python class 17",
+          "topic": "List ,List Methods,Shallowcopy,Deepcopy",
+          "recording": "https://drive.google.com/file/d/1U_tmlfRogQ0r0DCgjcHItKYuzQH1CCpL/view",
+          "notes": "",
+          "task": "",
+          "extra": "",
+          "active": "yes"
+        },
+        {
+          "module": "Python Programming",
+          "class": "Python class 18",
+          "topic": "Tuple\nTuple methods\nSet\nAccessing the elements using for loop in sets\nSet methods\nSet operators",
+          "recording": "https://drive.google.com/file/d/18zGOIWx8Ry8-9nnUQ5dejE9tAX8MC9mD/view",
+          "notes": "",
+          "task": "",
+          "extra": "",
+          "active": "yes"
+        },
+        {
+          "module": "Python Programming",
+          "class": "Python class 19",
+          "topic": "Dictionary\nHalf of Dictionary methods",
+          "recording": "https://drive.google.com/file/d/16fP4qldCr9pLItO38FiVD0eGFEz6r4E4/view",
+          "notes": "",
+          "task": "",
+          "extra": "",
+          "active": "yes"
+        },
+        {
+          "module": "Python Programming",
+          "class": "Python class 20",
+          "topic": "Dictionary methods",
+          "recording": "https://drive.google.com/file/d/1vGPSvW-a2L7kvl-quyGNS8fP9psKClXH/view",
+          "notes": "",
+          "task": "",
+          "extra": "",
+          "active": "yes"
+        },
+        {
+          "module": "Python Programming",
+          "class": "Python class 21",
+          "topic": "functions and types of functions",
+          "recording": "https://drive.google.com/file/d/1YWDpdk1204Y8pL89RWiue4dHPKbxfHac/view",
+          "notes": "",
+          "task": "",
+          "extra": "",
+          "active": "yes"
+        },
+        {
+          "module": "Python Programming",
+          "class": "Python class 22",
+          "topic": "Python class 22",
+          "recording": "https://drive.google.com/file/d/1GrUYWq8074vlgDd8S2dNAQAZ8dL_4aJn/view",
+          "notes": "",
+          "task": "",
+          "extra": "",
+          "active": "yes"
+        },
+        {
+          "module": "Python Programming",
+          "class": "Python class 23",
+          "topic": "Python class 23",
+          "recording": "https://drive.google.com/file/d/1GeBtstgQ_ZWfs-Cii4ccRFuYH6EZ_cKx/view",
+          "notes": "",
+          "task": "",
+          "extra": "",
+          "active": "yes"
+        },
+        {
+          "module": "Python Programming",
+          "class": "Python class 24",
+          "topic": "Python class 24",
+          "recording": "https://drive.google.com/file/d/1gbBOkwabNtTcO2BriV0IV37iZBQFYn67/view",
+          "notes": "",
+          "task": "",
+          "extra": "",
+          "active": "yes"
+        }
+      ]
+    },
+    {
+      "slug": "dsa",
+      "title": "DSA Problem Solving",
+      "track": "Software & Data",
+      "blurb": "Hands-on coding & DSA problem-solving sessions in Python.",
+      "rows": [
+        {
+          "module": "Problem Solving & DSA",
+          "class": "DSA Class 1",
+          "topic": "2 Problems(Python IF ELSE,Fizz Buzz)",
+          "recording": "https://drive.google.com/file/d/13Mwn_fiyzQxc9Eep8aPCjrCvMNPkQzdh/view",
+          "notes": "",
+          "task": "",
+          "extra": "",
+          "active": "yes"
+        },
+        {
+          "module": "Problem Solving & DSA",
+          "class": "DSA Class 2",
+          "topic": "Problems on loops(Sum,product,count of digit of a given number)",
+          "recording": "https://drive.google.com/file/d/1nP1c3WmE5gDx1U86eoLgEQiboz0uWVHt/view",
+          "notes": "",
+          "task": "",
+          "extra": "",
+          "active": "yes"
+        }
+      ]
+    },
+    {
+      "slug": "resources",
+      "title": "Placement Resources",
+      "track": "Placement Prep",
+      "blurb": "Curated placement preparation documents and study guides.",
+      "rows": [
+        {
+          "module": "Aptitude",
+          "class": "Aptitude",
+          "topic": "Important Aptitude & ReasoningTopics For IT Placements",
+          "recording": "",
+          "notes": "https://docs.google.com/document/d/1G3OlMTHtYLLXIewJieiGQ1UYUiHAUddU/edit",
+          "task": "",
+          "extra": "",
+          "active": "yes"
+        }
+      ]
+    }
+  ]
+}

@@ -168,7 +168,7 @@ class PlanList(APIView):
 
 
 CLOUDINARY_HOST = "https://res.cloudinary.com/"
-DEFAULT_CLOUD = "kr5lzd8b"
+DEFAULT_CLOUD = "blllbi59"
 _MEMBER_COURSES = json.loads((Path(__file__).parent / "member_courses.json").read_text(encoding="utf-8"))["courses"]
 
 
@@ -238,6 +238,7 @@ class CronCheckSheetsView(APIView):
     def get(self, request):
         import os
         from .courses_sheet import get_sheet_courses
+        from .lms_sheet import get_lms_courses
         from .offline_meets_sheet import get_offline_meets
 
         secret = os.environ.get("CRON_SECRET", "").strip()
@@ -250,11 +251,13 @@ class CronCheckSheetsView(APIView):
         jobs = sheet_jobs()
         meets = get_offline_meets()
         courses = get_sheet_courses()
+        lms_courses = get_lms_courses()
         return Response({
             "ok": True,
             "jobs_count": len(jobs),
             "offline_meets_count": len(meets),
             "courses_count": len(courses),
+            "lms_courses_count": len(lms_courses),
         })
 
 
@@ -274,3 +277,142 @@ class GoogleFormSubmitView(APIView):
         if not ok:
             return Response({"detail": err}, status=400)
         return Response({"ok": True})
+
+
+class LMSCourseList(APIView):
+    """GET /api/lms/courses/: list LMS courses with paid-access flag & per-user progress."""
+
+    permission_classes = [AllowAny]
+
+    def get(self, request):
+        from .lms_sheet import get_lms_courses, user_has_lms_access
+        from .models import LMSLessonProgress
+
+        courses = get_lms_courses()
+        has_access = user_has_lms_access(request)
+        done_by_course: dict[str, set[str]] = {}
+        if has_access and getattr(request.user, "is_authenticated", False):
+            rows = LMSLessonProgress.objects.filter(user_id=request.user.id, completed=True).values_list("course_slug", "lesson_id")
+            for c_slug, lid in rows:
+                done_by_course.setdefault(c_slug, set()).add(lid)
+
+        out = []
+        for c in courses:
+            done = len(done_by_course.get(c["slug"], set()))
+            total = c["lesson_count"] or 1
+            out.append({
+                "slug": c["slug"],
+                "title": c["title"],
+                "track": c["track"],
+                "blurb": c["blurb"],
+                "lesson_count": c["lesson_count"],
+                "module_count": c["module_count"],
+                "video_count": c["video_count"],
+                "notes_count": c["notes_count"],
+                "task_count": c["task_count"],
+                "completed_count": done if has_access else 0,
+                "progress_pct": round((done / total) * 100) if has_access else 0,
+            })
+        resp = Response({"has_access": has_access, "courses": out})
+        resp["Cache-Control"] = "no-store"
+        return resp
+
+
+class LMSCourseDetail(APIView):
+    """GET /api/lms/courses/<slug>/: full modules/lessons only for paid/authorized students."""
+
+    permission_classes = [AllowAny]
+
+    def get(self, request, slug):
+        from .lms_sheet import gate_lms_course, get_lms_courses, user_has_lms_access
+        from .models import LMSLessonProgress, LMSTaskSubmission
+
+        courses = get_lms_courses()
+        course = next((c for c in courses if c["slug"] == slug), None)
+        if not course:
+            return Response({"detail": "Course not found."}, status=404)
+
+        has_access = user_has_lms_access(request)
+        completed_ids = set()
+        submissions = {}
+        if has_access and getattr(request.user, "is_authenticated", False):
+            completed_ids = set(
+                LMSLessonProgress.objects.filter(
+                    user_id=request.user.id, course_slug=slug, completed=True
+                ).values_list("lesson_id", flat=True)
+            )
+            for s in LMSTaskSubmission.objects.filter(user_id=request.user.id, course_slug=slug):
+                submissions[s.lesson_id] = {
+                    "submission_url": s.submission_url,
+                    "notes": s.notes,
+                    "status": s.status,
+                    "updated_at": s.updated_at.isoformat(),
+                }
+
+        resp = Response(gate_lms_course(course, has_access, completed_ids, submissions))
+        resp["Cache-Control"] = "no-store"
+        return resp
+
+
+class LMSLessonComplete(APIView):
+    """POST /api/lms/lessons/<lesson_id>/complete/: mark or toggle lesson completion."""
+
+    permission_classes = [IsAuthenticated]
+
+    def post(self, request, lesson_id):
+        from .lms_sheet import user_has_lms_access
+        from .models import LMSLessonProgress
+
+        if not user_has_lms_access(request):
+            return Response({"detail": "LMS access requires an active subscription."}, status=403)
+
+        course_slug = (request.data.get("course_slug") or "").strip()[:80]
+        completed = bool(request.data.get("completed", True))
+        obj, _ = LMSLessonProgress.objects.update_or_create(
+            user_id=request.user.id,
+            lesson_id=lesson_id,
+            defaults={"course_slug": course_slug, "completed": completed},
+        )
+        return Response({"ok": True, "lesson_id": obj.lesson_id, "completed": obj.completed})
+
+
+class LMSLessonSubmit(APIView):
+    """POST /api/lms/lessons/<lesson_id>/submit/: save a student's task link / notes."""
+
+    permission_classes = [IsAuthenticated]
+
+    def post(self, request, lesson_id):
+        from .lms_sheet import user_has_lms_access
+        from .models import LMSTaskSubmission
+
+        if not user_has_lms_access(request):
+            return Response({"detail": "LMS access requires an active subscription."}, status=403)
+
+        course_slug = (request.data.get("course_slug") or "").strip()[:80]
+        submission_url = (request.data.get("submission_url") or "").strip()[:500]
+        notes = (request.data.get("notes") or "").strip()[:2000]
+        if not submission_url and not notes:
+            return Response({"detail": "Please add a submission link or notes."}, status=400)
+        if submission_url and not submission_url.lower().startswith(("https://", "http://")):
+            return Response({"detail": "Submission link must start with https:// or http://"}, status=400)
+
+        obj, _ = LMSTaskSubmission.objects.update_or_create(
+            user_id=request.user.id,
+            lesson_id=lesson_id,
+            defaults={
+                "course_slug": course_slug,
+                "submission_url": submission_url,
+                "notes": notes,
+                "status": "submitted",
+            },
+        )
+        return Response({
+            "ok": True,
+            "lesson_id": obj.lesson_id,
+            "submission": {
+                "submission_url": obj.submission_url,
+                "notes": obj.notes,
+                "status": obj.status,
+                "updated_at": obj.updated_at.isoformat(),
+            },
+        })

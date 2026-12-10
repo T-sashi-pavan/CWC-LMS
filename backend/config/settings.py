@@ -152,6 +152,11 @@ OFFLINE_MEETS_SHEET_TTL = int(os.environ.get("OFFLINE_MEETS_SHEET_TTL", "5") or 
 COURSES_SHEET_URL = os.environ.get("COURSES_SHEET_URL", "").strip()
 COURSES_SHEET_TTL = int(os.environ.get("COURSES_SHEET_TTL", "5") or 5)
 
+LMS_SHEET_URL = os.environ.get("LMS_SHEET_URL", "").strip()
+LMS_SHEET_TTL = int(os.environ.get("LMS_SHEET_TTL", "60") or 60)
+LMS_SHEET_SECRET = os.environ.get("LMS_SHEET_SECRET", "").strip()
+LMS_PAID_ONLY = os.environ.get("LMS_PAID_ONLY", "True").lower() == "true"
+
 VAPID_PUBLIC_KEY = os.environ.get("VAPID_PUBLIC_KEY", "").strip()
 VAPID_PRIVATE_KEY = os.environ.get("VAPID_PRIVATE_KEY", "").strip()
 VAPID_CLAIM_EMAIL = os.environ.get("VAPID_CLAIM_EMAIL", "mailto:admin@cwcecosystem.com").strip()

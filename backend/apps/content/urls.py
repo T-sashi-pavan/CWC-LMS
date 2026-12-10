@@ -13,5 +13,9 @@ urlpatterns = [
     path("testimonials/", views.TestimonialList.as_view()),
     path("courses/members/", views.MemberCourses.as_view()),
     path("courses/sheet/", views.SheetCourseList.as_view()),
+    path("lms/courses/", views.LMSCourseList.as_view()),
+    path("lms/courses/<slug:slug>/", views.LMSCourseDetail.as_view()),
+    path("lms/lessons/<str:lesson_id>/complete/", views.LMSLessonComplete.as_view()),
+    path("lms/lessons/<str:lesson_id>/submit/", views.LMSLessonSubmit.as_view()),
     path("plans/", views.PlanList.as_view()),
 ]

@@ -77,3 +77,37 @@ class Testimonial(models.Model):
 
     def __str__(self):
         return self.name
+
+
+class LMSLessonProgress(models.Model):
+    """Per-user completion tracking for dynamic LMS lessons."""
+
+    user_id = models.UUIDField(db_index=True)
+    course_slug = models.SlugField(max_length=80, db_index=True)
+    lesson_id = models.CharField(max_length=64, db_index=True)
+    completed = models.BooleanField(default=True)
+    completed_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        unique_together = ("user_id", "lesson_id")
+
+    def __str__(self):
+        return f"{self.user_id} · {self.lesson_id} ({'done' if self.completed else 'open'})"
+
+
+class LMSTaskSubmission(models.Model):
+    """Student task / assignment submission (GitHub, Drive, or Docs link + notes)."""
+
+    user_id = models.UUIDField(db_index=True)
+    course_slug = models.SlugField(max_length=80, db_index=True)
+    lesson_id = models.CharField(max_length=64, db_index=True)
+    submission_url = models.URLField(max_length=500, blank=True)
+    notes = models.TextField(blank=True)
+    status = models.CharField(max_length=20, default="submitted")
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        unique_together = ("user_id", "lesson_id")
+
+    def __str__(self):
+        return f"{self.user_id} · {self.lesson_id} ({self.status})"

@@ -1,0 +1,95 @@
+import { useState } from 'react'
+import { Link } from 'react-router-dom'
+import Icon from './Icon.jsx'
+import { useAuth } from '../context/AuthContext.jsx'
+
+const QR_SRC = import.meta.env.VITE_LMS_QR_URL || ''
+
+export default function LMSPaywallModal({ open, onClose }) {
+  const { user } = useAuth()
+  const [showQr, setShowQr] = useState(false)
+  const [qrMissing, setQrMissing] = useState(false)
+
+  if (!open) return null
+
+  return (
+    <div className="fmodal" role="dialog" aria-modal="true" aria-label="Paid LMS Access" onClick={onClose}>
+      <div className="fmodal__box lms-pay" onClick={(e) => e.stopPropagation()}>
+        <button type="button" className="jmodal__close" onClick={onClose} aria-label="Close">×</button>
+
+        {!showQr ? (
+          <div className="lms-pay__body">
+            <span className="badge">CWC Paid LMS</span>
+            <h2>Subscribed Students Only</h2>
+            <p className="muted">
+              Full access to SQL Mastery, Python, Aptitude, DSA &amp; English recordings, study notes, and practice tasks is reserved for enrolled CWC students.
+            </p>
+
+            {user ? (
+              <div className="lms-pay__acct">
+                Signed in as <strong>{user.email}</strong> — this email is not active in the subscribed list yet.
+              </div>
+            ) : (
+              <div className="lms-pay__acct">
+                Already a subscribed student?{' '}
+                <Link to="/login" className="link" onClick={onClose}>Log in with your enrolled email →</Link>
+              </div>
+            )}
+
+            <div className="lms-pay__acts">
+              <button type="button" className="btn" onClick={() => setShowQr(true)}>
+                Pay &amp; Unlock Access <Icon name="arrow" size={16} />
+              </button>
+              {!user && (
+                <Link to="/login" className="btn btn--outline" onClick={onClose}>
+                  Log in
+                </Link>
+              )}
+            </div>
+          </div>
+        ) : (
+          <div className="lms-pay__body">
+            <span className="badge">UPI / QR Payment</span>
+            <h2>Scan &amp; Pay to Unlock LMS</h2>
+            <p className="muted">
+              Scan the QR code below using any UPI app. After payment, share your screenshot and registered email with our team to activate your account.
+            </p>
+
+            <div className="lms-qr">
+              {QR_SRC && !qrMissing ? (
+                <img
+                  src={QR_SRC}
+                  alt="CWC LMS Payment QR Code"
+                  className="lms-qr__img"
+                  onError={() => setQrMissing(true)}
+                />
+              ) : (
+                <div className="lms-qr__placeholder" aria-label="QR Code placeholder">
+                  <svg viewBox="0 0 120 120" width="140" height="140" aria-hidden="true">
+                    <rect x="6" y="6" width="36" height="36" rx="4" fill="none" stroke="currentColor" strokeWidth="5" />
+                    <rect x="16" y="16" width="16" height="16" rx="2" fill="currentColor" />
+                    <rect x="78" y="6" width="36" height="36" rx="4" fill="none" stroke="currentColor" strokeWidth="5" />
+                    <rect x="88" y="16" width="16" height="16" rx="2" fill="currentColor" />
+                    <rect x="6" y="78" width="36" height="36" rx="4" fill="none" stroke="currentColor" strokeWidth="5" />
+                    <rect x="16" y="88" width="16" height="16" rx="2" fill="currentColor" />
+                    <path d="M54 14h12v12H54zM54 38h12v24H54zM14 54h24v12H14zM78 54h36v12H78zM54 78h24v12H54zM90 78h24v36H90zM54 102h24v12H54z" fill="currentColor" />
+                  </svg>
+                  <small>QR code slot ready (set VITE_LMS_QR_URL in .env)</small>
+                </div>
+              )}
+            </div>
+
+            <div className="lms-pay__acts">
+              <button type="button" className="btn btn--outline btn--sm" onClick={() => setShowQr(false)}>
+                ← Back
+              </button>
+              <a href="tel:+917801038682" className="btn btn--sm">
+                Call Support: +91 78010 38682
+              </a>
+            </div>
+          </div>
+        )}
+      </div>
+    </div>
+  )
+}
