@@ -26,7 +26,7 @@ from .jobs_sheet import _CLOSED, csv_url, sheet_tabs
 log = logging.getLogger(__name__)
 
 _lock = threading.Lock()
-_cache = {"at": 0.0, "courses": [], "allowed_emails": set(), "students": {}, "batch_courses": {}, "ok": False}
+_cache = {"at": 0.0, "courses": [], "allowed_emails": set(), "students": {}, "batch_courses": {}, "ok": False, "refreshing": False}
 
 _SEED_PATH = Path(__file__).resolve().parent / "lms_seed.json"
 _URL_RE = re.compile(r"https?://[^\s<>\"']+")
@@ -453,20 +453,9 @@ def _load_from_sheet(url: str) -> tuple[list[dict], set[str], dict, dict]:
     return courses, set(), {}, {}
 
 
-def get_lms_bundle(force: bool = False) -> tuple[list[dict], set[str], dict, dict]:
-    """Return (courses, allowed_emails, students, batch_courses) from LMS_SHEET_URL (or seed)."""
-    url = getattr(settings, "LMS_SHEET_URL", "")
-    if not url:
-        return _load_seed(), set(), {}, {}
-
+def _refresh_cache(url: str) -> bool:
     ttl = getattr(settings, "LMS_SHEET_TTL", 60)
-    now = time.time()
-    if not force and _cache["ok"] and now - _cache["at"] < ttl:
-        return _cache["courses"], _cache["allowed_emails"], _cache["students"], _cache["batch_courses"]
-
     with _lock:
-        if not force and _cache["ok"] and time.time() - _cache["at"] < ttl:
-            return _cache["courses"], _cache["allowed_emails"], _cache["students"], _cache["batch_courses"]
         try:
             courses, allowed, students, batch_courses = _load_from_sheet(url)
             _cache.update(
@@ -478,11 +467,44 @@ def get_lms_bundle(force: bool = False) -> tuple[list[dict], set[str], dict, dic
                 ok=True,
             )
             _notify_new_lms(courses)
+            return True
         except Exception as exc:
             log.warning("LMS sheet fetch failed: %s", exc)
             _cache["at"] = time.time() - ttl + 30
-            if not _cache["ok"]:
-                return _load_seed(), set(), {}, {}
+            return False
+        finally:
+            _cache["refreshing"] = False
+
+
+def trigger_background_refresh() -> None:
+    """Warm or refresh the LMS cache in a background daemon thread without blocking requests."""
+    url = getattr(settings, "LMS_SHEET_URL", "")
+    if not url or _cache["refreshing"]:
+        return
+    _cache["refreshing"] = True
+    threading.Thread(target=_refresh_cache, args=(url,), daemon=True).start()
+
+
+def get_lms_bundle(force: bool = False) -> tuple[list[dict], set[str], dict, dict]:
+    """Return (courses, allowed_emails, students, batch_courses) using Stale-While-Revalidate."""
+    url = getattr(settings, "LMS_SHEET_URL", "")
+    if not url:
+        return _load_seed(), set(), {}, {}
+
+    ttl = getattr(settings, "LMS_SHEET_TTL", 60)
+    now = time.time()
+
+    # Fast path: serve cached data immediately and refresh in background if TTL elapsed
+    if not force and _cache["ok"]:
+        if now - _cache["at"] >= ttl:
+            trigger_background_refresh()
+        return _cache["courses"], _cache["allowed_emails"], _cache["students"], _cache["batch_courses"]
+
+    # Synchronous path: only on cold start (before warmup completes) or explicit ?refresh=1
+    _cache["refreshing"] = True
+    _refresh_cache(url)
+    if not _cache["ok"]:
+        return _load_seed(), set(), {}, {}
     return _cache["courses"], _cache["allowed_emails"], _cache["students"], _cache["batch_courses"]
 
 
