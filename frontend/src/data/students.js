@@ -48,13 +48,6 @@ export const STUDENTS = [
     quote: 'Seeing my page go live on a real link was the best day of the course.',
   },
   {
-    id: 'divya', name: 'Divya', track: 'data-science-genai', photo: '/students/divya.webp',
-    full: 'v1796910660/divya.mp4',
-    headline: 'Learning data science one notebook at a time',
-    story: 'Divya studied a little every day and kept a notebook for every concept. The notebooks became a portfolio that did the talking in interviews.',
-    quote: 'Small steps every day beat big plans on weekends.',
-  },
-  {
     id: 'gouthami', name: 'Gouthami', track: 'automation', photo: null,
     short: 'v1796910381/gouthami_video_2.mp4', full: 'v1796910396/Gouthami.mp4',
     headline: 'Automating the boring parts',
@@ -183,7 +176,6 @@ const CLIPS = {
   sravya: { clip: 'v1796910744/sravya_seminar.mp4', landscape: true },
   manikumar: { clip: 'v1796910723/manikumar.mp4' },
   ramya: { clip: 'v1796910738/ramya.mp4' },
-  divya: { clip: 'v1796910660/divya.mp4', landscape: true },
   satish: { clip: 'v1796910715/satish.mp4' },
   narendra: { clip: 'v1796910708/Narendra.mp4' },
   afsana: { clip: 'v1796910550/afsana.mp4' },
