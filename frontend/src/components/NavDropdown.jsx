@@ -9,8 +9,9 @@ export const FREE_RESOURCES = [
   { to: '/crack-company', icon: 'briefcase', title: 'Crack the Company', text: 'How each company hires and how to prepare.' },
 ]
 
-// "Courses Hub" menu: paid courses and the interview simulator.
+// "Courses Hub" menu: paid courses, LMS learning hub and the interview simulator.
 export const COURSES_HUB = [
+  { to: '/learn', icon: 'code', title: 'LMS Learning Hub', text: 'Paid SQL, Python, Aptitude, DSA & English classes, notes and tasks.' },
   { to: '/course-tracks', icon: 'sparkle', title: 'Courses', text: 'Job-ready courses for freshers. Experienced track coming soon.' },
   { to: '/interview-simulator', icon: 'bot', title: 'Interview Simulator', text: 'Five realistic rounds, from aptitude to a one-to-one review.' },
 ]

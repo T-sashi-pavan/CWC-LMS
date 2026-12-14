@@ -15,6 +15,7 @@ import re
 import threading
 import time
 from concurrent.futures import ThreadPoolExecutor
+from datetime import date, datetime
 from pathlib import Path
 from urllib.request import Request, urlopen
 
@@ -25,11 +26,12 @@ from .jobs_sheet import _CLOSED, csv_url, sheet_tabs
 log = logging.getLogger(__name__)
 
 _lock = threading.Lock()
-_cache = {"at": 0.0, "courses": [], "allowed_emails": set(), "ok": False}
+_cache = {"at": 0.0, "courses": [], "allowed_emails": set(), "students": {}, "batch_courses": {}, "ok": False}
 
 _SEED_PATH = Path(__file__).resolve().parent / "lms_seed.json"
 _URL_RE = re.compile(r"https?://[^\s<>\"']+")
 _STUDENTS_TABS = {"paid students", "paid_students", "students", "enrolled"}
+_BATCHES_TABS = {"batches", "batch", "batch access", "batch_access"}
 
 _ALIASES = {
     "module": "module",
@@ -119,7 +121,10 @@ def _embed_url(url: str) -> str:
     # YouTube watch or youtu.be
     m = re.search(r"(?:v=|youtu\.be/)([A-Za-z0-9_-]{11})", u)
     if m:
-        return f"https://www.youtube-nocookie.com/embed/{m.group(1)}?rel=0"
+        return f"https://www.youtube-nocookie.com/embed/{m.group(1)}?rel=0&enablejsapi=1"
+    # Direct video file or Cloudinary video URL
+    if re.search(r"\.(mp4|webm|ogg)(\?.*)?$", u, re.I) or ("res.cloudinary.com/" in u and "/video/" in u):
+        return u
     return ""
 
 
@@ -248,8 +253,75 @@ def _load_seed() -> list[dict]:
     return courses
 
 
-def _load_from_apps_script(url: str) -> tuple[list[dict], set[str]]:
-    """Fetch JSON tabs + allowed_emails (Paid Students + Drive Viewers) from Apps Script."""
+def _parse_deadline(raw_val) -> date | None:
+    s = str(raw_val or "").strip()
+    if not s:
+        return None
+    # Handle ISO timestamps like 2026-12-31T00:00:00.000Z from Apps Script
+    s_date = s[:10] if len(s) >= 10 and s[4:5] == "-" and s[7:8] == "-" else s
+    for fmt in ("%Y-%m-%d", "%d-%m-%Y", "%d/%m/%Y", "%Y/%m/%d", "%d %b %Y", "%d %B %Y"):
+        try:
+            return datetime.strptime(s_date, fmt).date()
+        except ValueError:
+            continue
+    return None
+
+
+def _parse_batches_rows(rows: list[dict]) -> dict[str, set[str]]:
+    batch_courses: dict[str, set[str]] = {}
+    for r in rows:
+        if not isinstance(r, dict):
+            continue
+        lowered = {str(k).strip().lower(): str(v or "").strip() for k, v in r.items()}
+        act = lowered.get("active", "yes").lower()
+        if act in _CLOSED:
+            continue
+        bname = lowered.get("batch", "").strip()
+        if not bname:
+            continue
+        bkey = bname.lower()
+        slugs: set[str] = set()
+        for k, val in lowered.items():
+            if not val:
+                continue
+            if k in ("courses", "course") or re.match(r"^course\s*\d+$", k):
+                for part in re.split(r"[,;/]+", val):
+                    p = part.strip()
+                    if not p:
+                        continue
+                    if p.lower() in ("all", "*"):
+                        slugs.add("*")
+                    else:
+                        slugs.add(_slugify(p))
+        if slugs:
+            batch_courses.setdefault(bkey, set()).update(slugs)
+    return batch_courses
+
+
+def _parse_students_rows(rows: list[dict]) -> dict[str, dict]:
+    students: dict[str, dict] = {}
+    for r in rows:
+        if not isinstance(r, dict):
+            continue
+        lowered = {str(k).strip().lower(): str(v or "").strip() for k, v in r.items()}
+        em = lowered.get("email", "").lower()
+        if not em:
+            continue
+        act = lowered.get("active", "yes").lower()
+        if act in _CLOSED:
+            continue
+        batches = [b.strip() for b in re.split(r"[,;/]+", lowered.get("batch", "")) if b.strip()]
+        dl = _parse_deadline(lowered.get("deadline", ""))
+        students[em] = {
+            "name": lowered.get("name", ""),
+            "batches": batches or ["All"],
+            "deadline": dl.isoformat() if dl else None,
+        }
+    return students
+
+
+def _load_from_apps_script(url: str) -> tuple[list[dict], set[str], dict, dict]:
+    """Fetch JSON tabs, batch_courses, students, and allowed_emails from Apps Script."""
     secret = getattr(settings, "LMS_SHEET_SECRET", "")
     sep = "&" if "?" in url else "?"
     target = f"{url}{sep}secret={secret}" if secret else url
@@ -259,18 +331,52 @@ def _load_from_apps_script(url: str) -> tuple[list[dict], set[str]]:
         raise RuntimeError(payload.get("error") if isinstance(payload, dict) else "Invalid LMS Apps Script response")
 
     allowed = {str(e).strip().lower() for e in (payload.get("allowed_emails") or []) if str(e).strip()}
+    students: dict[str, dict] = {}
+    raw_students = payload.get("students")
+    if isinstance(raw_students, list):
+        parsed_s = _parse_students_rows(raw_students)
+        students.update(parsed_s)
+        allowed.update(parsed_s.keys())
+    elif isinstance(raw_students, dict):
+        for em, info in raw_students.items():
+            if not em or not isinstance(info, dict):
+                continue
+            dl = _parse_deadline(info.get("deadline", ""))
+            students[str(em).strip().lower()] = {
+                "name": str(info.get("name") or "").strip(),
+                "batches": [str(b).strip() for b in (info.get("batches") or ["All"]) if str(b).strip()],
+                "deadline": dl.isoformat() if dl else None,
+            }
+            allowed.add(str(em).strip().lower())
+
+    batch_courses: dict[str, set[str]] = {}
+    raw_batches = payload.get("batch_courses")
+    if isinstance(raw_batches, list):
+        batch_courses.update(_parse_batches_rows(raw_batches))
+    elif isinstance(raw_batches, dict):
+        for bkey, slugs in raw_batches.items():
+            if not bkey:
+                continue
+            batch_courses[str(bkey).strip().lower()] = {
+                "*" if str(s).strip().lower() in ("all", "*") else _slugify(str(s))
+                for s in (slugs or [])
+                if str(s).strip()
+            }
+
     courses = []
     for idx, tab in enumerate(payload.get("tabs", []), 1):
         tab_name = (tab.get("name") or "").strip()
         rows = tab.get("rows") or []
         if not tab_name or not rows:
             continue
-        if tab_name.lower() in _STUDENTS_TABS:
-            for r in rows:
-                em = str((r or {}).get("Email") or (r or {}).get("email") or "").strip().lower()
-                act = str((r or {}).get("Active") or (r or {}).get("active") or "yes").strip().lower()
-                if em and act not in _CLOSED:
-                    allowed.add(em)
+        tlow = tab_name.lower()
+        if tlow in _STUDENTS_TABS:
+            parsed_s = _parse_students_rows(rows)
+            students.update(parsed_s)
+            allowed.update(parsed_s.keys())
+            continue
+        if tlow in _BATCHES_TABS:
+            batch_courses.update(_parse_batches_rows(rows))
             continue
         norm_rows = []
         for r in rows:
@@ -297,10 +403,10 @@ def _load_from_apps_script(url: str) -> tuple[list[dict], set[str]]:
             courses.append(c)
 
     courses.sort(key=lambda x: (x["order"], x["title"]))
-    return courses, allowed
+    return courses, allowed, students, batch_courses
 
 
-def _load_from_sheet(url: str) -> tuple[list[dict], set[str]]:
+def _load_from_sheet(url: str) -> tuple[list[dict], set[str], dict, dict]:
     if "script.google.com" in url:
         return _load_from_apps_script(url)
     first = csv_url(url)
@@ -308,7 +414,7 @@ def _load_from_sheet(url: str) -> tuple[list[dict], set[str]]:
     if not tabs:
         rows = _parse_tab_csv(_download(first))
         c = _structure_course("lms-course", "CWC Course", "Free Courses", "Lessons, notes & tasks.", rows, order=1)
-        return ([c] if c else []), set()
+        return ([c] if c else []), set(), {}, {}
 
     base = first.split("&gid=")[0]
 
@@ -323,12 +429,12 @@ def _load_from_sheet(url: str) -> tuple[list[dict], set[str]]:
     with ThreadPoolExecutor(max_workers=12) as pool:
         parts = list(pool.map(fetch_one, tabs))
 
-    allowed = set()
     courses = []
     for idx, (tab_name, rows) in enumerate(parts, 1):
         if not rows:
             continue
-        if tab_name.lower() in _STUDENTS_TABS:
+        tlow = tab_name.lower()
+        if tlow in _STUDENTS_TABS or tlow in _BATCHES_TABS:
             continue
         slug = _slugify(tab_name)
         meta = _COURSE_META.get(slug, {})
@@ -344,56 +450,150 @@ def _load_from_sheet(url: str) -> tuple[list[dict], set[str]]:
             courses.append(c)
 
     courses.sort(key=lambda x: (x["order"], x["title"]))
-    return courses, allowed
+    return courses, set(), {}, {}
 
 
-def get_lms_bundle() -> tuple[list[dict], set[str]]:
-    """Return (courses, allowed_emails) from LMS_SHEET_URL (or bundled seed if unset)."""
+def get_lms_bundle(force: bool = False) -> tuple[list[dict], set[str], dict, dict]:
+    """Return (courses, allowed_emails, students, batch_courses) from LMS_SHEET_URL (or seed)."""
     url = getattr(settings, "LMS_SHEET_URL", "")
     if not url:
-        return _load_seed(), set()
+        return _load_seed(), set(), {}, {}
 
     ttl = getattr(settings, "LMS_SHEET_TTL", 60)
     now = time.time()
-    if _cache["ok"] and now - _cache["at"] < ttl:
-        return _cache["courses"], _cache["allowed_emails"]
+    if not force and _cache["ok"] and now - _cache["at"] < ttl:
+        return _cache["courses"], _cache["allowed_emails"], _cache["students"], _cache["batch_courses"]
 
     with _lock:
-        if _cache["ok"] and time.time() - _cache["at"] < ttl:
-            return _cache["courses"], _cache["allowed_emails"]
+        if not force and _cache["ok"] and time.time() - _cache["at"] < ttl:
+            return _cache["courses"], _cache["allowed_emails"], _cache["students"], _cache["batch_courses"]
         try:
-            courses, allowed = _load_from_sheet(url)
-            _cache.update(courses=courses, allowed_emails=allowed, at=time.time(), ok=True)
+            courses, allowed, students, batch_courses = _load_from_sheet(url)
+            _cache.update(
+                courses=courses,
+                allowed_emails=allowed,
+                students=students,
+                batch_courses=batch_courses,
+                at=time.time(),
+                ok=True,
+            )
             _notify_new_lms(courses)
         except Exception as exc:
             log.warning("LMS sheet fetch failed: %s", exc)
             _cache["at"] = time.time() - ttl + 30
             if not _cache["ok"]:
-                return _load_seed(), set()
-    return _cache["courses"], _cache["allowed_emails"]
+                return _load_seed(), set(), {}, {}
+    return _cache["courses"], _cache["allowed_emails"], _cache["students"], _cache["batch_courses"]
 
 
-def get_lms_courses() -> list[dict]:
-    courses, _ = get_lms_bundle()
+def get_lms_courses(force: bool = False) -> list[dict]:
+    courses, _, _, _ = get_lms_bundle(force=force)
     return courses
 
 
-def user_has_lms_access(request) -> bool:
-    """True when LMS_PAID_ONLY is False, user is Pro/staff, or user's email is in allowed_emails."""
-    if not getattr(settings, "LMS_PAID_ONLY", True):
-        return True
+def get_student_lms_access(request, course_slug: str | None = None, force: bool = False) -> dict:
+    """Evaluate paid subscription, batch-wise course access, and hard deadline for the request user."""
     user = getattr(request, "user", None)
+    _, allowed, students, batch_courses = get_lms_bundle(force=force)
+
+    if not getattr(settings, "LMS_PAID_ONLY", True):
+        return {
+            "has_access": True, "reason": "ok", "expired": False,
+            "deadline": None, "days_left": None, "batches": ["All"],
+            "allowed_slugs": None, "student_name": getattr(user, "full_name", "") or "",
+        }
+
     if not user or not getattr(user, "is_authenticated", False):
-        return False
-    if getattr(user, "is_staff", False):
-        return True
+        return {
+            "has_access": False, "reason": "not_subscribed", "expired": False,
+            "deadline": None, "days_left": None, "batches": [],
+            "allowed_slugs": set(), "student_name": "",
+        }
+
     from apps.accounts.models import Profile
 
-    if Profile.objects.filter(user_id=user.id, plan=Profile.Plan.PRO).exists():
-        return True
-    _, allowed = get_lms_bundle()
+    if getattr(user, "is_staff", False) or Profile.objects.filter(user_id=user.id, plan=Profile.Plan.PRO).exists():
+        return {
+            "has_access": True, "reason": "ok", "expired": False,
+            "deadline": None, "days_left": None, "batches": ["All"],
+            "allowed_slugs": None, "student_name": getattr(user, "full_name", "") or user.email,
+        }
+
     email = (getattr(user, "email", "") or "").strip().lower()
-    return bool(email and email in allowed)
+    student = students.get(email)
+
+    if not student:
+        if email and email in allowed:
+            # Drive-shared viewer without a Paid Students row gets full access
+            return {
+                "has_access": True, "reason": "ok", "expired": False,
+                "deadline": None, "days_left": None, "batches": ["All"],
+                "allowed_slugs": None, "student_name": getattr(user, "full_name", "") or email,
+            }
+        return {
+            "has_access": False, "reason": "not_subscribed", "expired": False,
+            "deadline": None, "days_left": None, "batches": [],
+            "allowed_slugs": set(), "student_name": getattr(user, "full_name", "") or "",
+        }
+
+    # Batch-wise course resolution
+    batches = student.get("batches") or ["All"]
+    if any(b.lower() in ("all", "*") for b in batches) or not batch_courses:
+        allowed_slugs = None
+    else:
+        allowed_slugs = set()
+        for b in batches:
+            mapped = batch_courses.get(b.lower(), set())
+            if "*" in mapped:
+                allowed_slugs = None
+                break
+            allowed_slugs.update(mapped)
+
+    # Hard deadline check (still keep batch-level allowed_slugs so /learn only shows their batch courses)
+    dl_iso = student.get("deadline")
+    days_left = None
+    if dl_iso:
+        dl_date = _parse_deadline(dl_iso)
+        if dl_date:
+            days_left = (dl_date - date.today()).days
+            if days_left < 0:
+                return {
+                    "has_access": False,
+                    "reason": "deadline_expired",
+                    "expired": True,
+                    "deadline": dl_iso,
+                    "days_left": 0,
+                    "batches": batches,
+                    "allowed_slugs": allowed_slugs,
+                    "student_name": student.get("name") or getattr(user, "full_name", "") or email,
+                }
+
+    if course_slug and allowed_slugs is not None and course_slug not in allowed_slugs:
+        return {
+            "has_access": False,
+            "reason": "batch_restricted",
+            "expired": False,
+            "deadline": dl_iso,
+            "days_left": days_left,
+            "batches": batches,
+            "allowed_slugs": allowed_slugs,
+            "student_name": student.get("name") or getattr(user, "full_name", "") or email,
+        }
+
+    return {
+        "has_access": True,
+        "reason": "ok",
+        "expired": False,
+        "deadline": dl_iso,
+        "days_left": days_left,
+        "batches": batches,
+        "allowed_slugs": allowed_slugs,
+        "student_name": student.get("name") or getattr(user, "full_name", "") or email,
+    }
+
+
+def user_has_lms_access(request, course_slug: str | None = None) -> bool:
+    return get_student_lms_access(request, course_slug=course_slug)["has_access"]
 
 
 def gate_lms_course(course: dict, has_access: bool, completed_ids: set[str] | None = None, submissions: dict | None = None) -> dict:
@@ -487,4 +687,4 @@ def _notify_new_lms(courses: list[dict]):
 
 
 def reset_cache() -> None:
-    _cache.update(at=0.0, courses=[], ok=False)
+    _cache.update(at=0.0, courses=[], allowed_emails=set(), students={}, batch_courses={}, ok=False)

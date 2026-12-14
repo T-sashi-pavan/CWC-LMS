@@ -5,12 +5,28 @@ import { useAuth } from '../context/AuthContext.jsx'
 
 const QR_SRC = import.meta.env.VITE_LMS_QR_URL || ''
 
-export default function LMSPaywallModal({ open, onClose }) {
+export default function LMSPaywallModal({ open, onClose, expired = false, deadline = '', reason = '' }) {
   const { user } = useAuth()
   const [showQr, setShowQr] = useState(false)
   const [qrMissing, setQrMissing] = useState(false)
 
   if (!open) return null
+
+  const formattedDeadline = deadline
+    ? new Date(`${deadline}T00:00:00`).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })
+    : ''
+
+  const heading = expired
+    ? 'Your LMS Access Has Expired'
+    : reason === 'batch_restricted'
+      ? 'Course Outside Your Batch'
+      : 'Subscribed Students Only'
+
+  const subtext = expired
+    ? `Your batch deadline ended on ${formattedDeadline}. Renew below or contact your mentor to extend your deadline and unlock your courses again.`
+    : reason === 'batch_restricted'
+      ? 'This course is not part of your currently assigned batch. Upgrade or contact your mentor for access.'
+      : 'Full access to CWC LMS recordings, study notes, and practice tasks is reserved for enrolled batch students.'
 
   return (
     <div className="fmodal" role="dialog" aria-modal="true" aria-label="Paid LMS Access" onClick={onClose}>
@@ -19,15 +35,16 @@ export default function LMSPaywallModal({ open, onClose }) {
 
         {!showQr ? (
           <div className="lms-pay__body">
-            <span className="badge">CWC Paid LMS</span>
-            <h2>Subscribed Students Only</h2>
-            <p className="muted">
-              Full access to SQL Mastery, Python, Aptitude, DSA &amp; English recordings, study notes, and practice tasks is reserved for enrolled CWC students.
-            </p>
+            <span className="badge">{expired ? 'Deadline Expired' : 'CWC Paid LMS'}</span>
+            <h2>{heading}</h2>
+            <p className="muted">{subtext}</p>
 
             {user ? (
               <div className="lms-pay__acct">
-                Signed in as <strong>{user.email}</strong> — this email is not active in the subscribed list yet.
+                Signed in as <strong>{user.email}</strong>
+                {expired
+                  ? ' — ask your mentor to extend your Deadline date in the sheet.'
+                  : ' — this email does not have active access for this course yet.'}
               </div>
             ) : (
               <div className="lms-pay__acct">

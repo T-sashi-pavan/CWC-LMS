@@ -27,8 +27,14 @@ export default function LearnCourse() {
   const [payOpen, setPayOpen] = useState(false)
   const [popVideo, setPopVideo] = useState(false)
   const [modalDoc, setModalDoc] = useState(null)
+  const [sidebarOpen, setSidebarOpen] = useState(true)
+  const [openMods, setOpenMods] = useState({})
   const videoWrapRef = useRef(null)
   const docWrapRef = useRef(null)
+  const ytRef = useRef(null)
+  const videoRef = useRef(null)
+  const maxWatchedRef = useRef(0)
+  const completedRef = useRef(false)
 
   // Task submission state
   const [subUrl, setSubUrl] = useState('')
@@ -58,6 +64,15 @@ export default function LearnCourse() {
   )
   const curIdx = lessons.findIndex((l) => l.id === selectedId)
   const current = lessons[curIdx >= 0 ? curIdx : 0] || null
+  const firstIncompleteIdx = lessons.findIndex((l) => !l.completed)
+  const maxUnlockedIdx = firstIncompleteIdx === -1 ? lessons.length - 1 : firstIncompleteIdx
+
+  useEffect(() => {
+    if (!current?.module) return
+    setOpenMods((prev) => ({ ...prev, [current.module]: true }))
+  }, [current?.module])
+
+  const toggleMod = (title) => setOpenMods((prev) => ({ ...prev, [title]: prev[title] === false }))
 
   useEffect(() => {
     if (!current) return
@@ -67,7 +82,109 @@ export default function LearnCourse() {
     setSubErr('')
     setPopVideo(false)
     setModalDoc(null)
+    maxWatchedRef.current = 0
+    completedRef.current = Boolean(current.completed)
   }, [current?.id]) // eslint-disable-line react-hooks/exhaustive-deps
+
+  const isYtVideo = Boolean(current?.video_embed_url && current.video_embed_url.includes('youtube'))
+  const isDirectVideo = Boolean(
+    current?.video_embed_url &&
+    (/\.(mp4|webm|ogg)(\?.*)?$/i.test(current.video_embed_url) || current.video_embed_url.includes('/video/')),
+  )
+
+  const markAutoComplete = async () => {
+    if (!current || !user || completedRef.current || current.completed) return
+    completedRef.current = true
+    try {
+      await api(`/lms/lessons/${current.id}/complete/`, {
+        method: 'POST',
+        body: JSON.stringify({ course_slug: course.slug, completed: true }),
+      })
+      setCourse((prev) => {
+        if (!prev) return prev
+        let done = 0
+        const modules = prev.modules.map((m) => ({
+          ...m,
+          lessons: m.lessons.map((l) => {
+            const c = l.id === current.id ? true : l.completed
+            if (c) done += 1
+            return { ...l, completed: c }
+          }),
+        }))
+        return {
+          ...prev,
+          modules,
+          completed_count: done,
+          progress_pct: Math.round((done / (prev.lesson_count || 1)) * 100),
+        }
+      })
+    } catch {
+      completedRef.current = false
+    }
+  }
+
+  const pauseActivePlayer = () => {
+    if (videoRef.current && !videoRef.current.paused) {
+      videoRef.current.pause()
+    }
+    if (ytRef.current?.contentWindow) {
+      ytRef.current.contentWindow.postMessage(JSON.stringify({ event: 'command', func: 'pauseVideo', args: '' }), '*')
+    }
+  }
+
+  const subscribeYt = () => {
+    const win = ytRef.current?.contentWindow
+    if (!win || !current) return
+    win.postMessage(JSON.stringify({ event: 'listening', id: `lms-${current.id}` }), '*')
+    win.postMessage(JSON.stringify({ event: 'command', func: 'addEventListener', args: ['onStateChange'] }), '*')
+  }
+
+  // Pause automatically when switching browser tabs or scrolling the player out of view
+  useEffect(() => {
+    if (tab !== 'video' || !current?.has_video) return undefined
+    const onVisibility = () => { if (document.hidden) pauseActivePlayer() }
+    document.addEventListener('visibilitychange', onVisibility)
+
+    let io
+    if (videoWrapRef.current && 'IntersectionObserver' in window) {
+      io = new IntersectionObserver(([entry]) => {
+        if (!entry.isIntersecting) pauseActivePlayer()
+      }, { threshold: 0.25 })
+      io.observe(videoWrapRef.current)
+    }
+    return () => {
+      document.removeEventListener('visibilitychange', onVisibility)
+      io?.disconnect()
+    }
+  }, [tab, current?.id]) // eslint-disable-line react-hooks/exhaustive-deps
+
+  // YouTube iframe JS API: block forward-seeking and auto-complete at >= 90% or ended
+  useEffect(() => {
+    if (!isYtVideo || tab !== 'video') return undefined
+    const onMsg = (e) => {
+      if (!ytRef.current || e.source !== ytRef.current.contentWindow) return
+      let msg
+      try { msg = typeof e.data === 'string' ? JSON.parse(e.data) : e.data } catch { return }
+      if (!msg || msg.event !== 'infoDelivery' || !msg.info) return
+      const { currentTime, duration, playerState } = msg.info
+      if (typeof currentTime === 'number') {
+        if (!completedRef.current && currentTime > maxWatchedRef.current + 2.5) {
+          ytRef.current.contentWindow.postMessage(
+            JSON.stringify({ event: 'command', func: 'seekTo', args: [maxWatchedRef.current, true] }),
+            '*',
+          )
+          return
+        }
+        if (currentTime > maxWatchedRef.current) maxWatchedRef.current = currentTime
+        if (typeof duration === 'number' && duration > 0 && currentTime / duration >= 0.9) {
+          markAutoComplete()
+        }
+      }
+      if (playerState === 0) markAutoComplete()
+    }
+    window.addEventListener('message', onMsg)
+    return () => window.removeEventListener('message', onMsg)
+  }, [isYtVideo, tab, current?.id]) // eslint-disable-line react-hooks/exhaustive-deps
 
   const pickLesson = (l) => {
     setSelectedId(l.id)
@@ -161,7 +278,13 @@ export default function LearnCourse() {
           onContextMenu={blockCopy}
           onDragStart={blockCopy}
         >
-          <LMSPaywallModal open={payOpen} onClose={() => setPayOpen(false)} />
+          <LMSPaywallModal
+            open={payOpen}
+            onClose={() => setPayOpen(false)}
+            expired={Boolean(course.expired)}
+            deadline={course.deadline || ''}
+            reason={course.reason || ''}
+          />
 
           {popVideo && current?.video_embed_url && (
             <div className="fmodal" role="dialog" aria-modal="true" aria-label={current.title} onClick={() => setPopVideo(false)}>
@@ -171,9 +294,43 @@ export default function LearnCourse() {
                   <button type="button" className="jmodal__close" onClick={() => setPopVideo(false)} aria-label="Close">×</button>
                 </div>
                 <div className="ratio lms-media__frame">
-                  <iframe src={current.video_embed_url} title={current.title} allow="autoplay; fullscreen" allowFullScreen />
+                  {isDirectVideo ? (
+                    <video
+                      ref={videoRef}
+                      src={current.video_embed_url}
+                      controls
+                      autoPlay
+                      playsInline
+                      controlsList="nodownload"
+                      onContextMenu={blockCopy}
+                      onTimeUpdate={(e) => {
+                        const v = e.currentTarget
+                        if (!completedRef.current && v.currentTime > maxWatchedRef.current + 1.5) {
+                          v.currentTime = maxWatchedRef.current
+                          return
+                        }
+                        if (v.currentTime > maxWatchedRef.current) maxWatchedRef.current = v.currentTime
+                        if (v.duration > 0 && v.currentTime / v.duration >= 0.9) markAutoComplete()
+                      }}
+                      onSeeking={(e) => {
+                        const v = e.currentTarget
+                        if (!completedRef.current && v.currentTime > maxWatchedRef.current + 1.5) {
+                          v.currentTime = maxWatchedRef.current
+                        }
+                      }}
+                      onEnded={markAutoComplete}
+                    />
+                  ) : (
+                    <iframe
+                      ref={ytRef}
+                      src={current.video_embed_url}
+                      title={current.title}
+                      allow="autoplay; fullscreen"
+                      allowFullScreen
+                      onLoad={isYtVideo ? subscribeYt : undefined}
+                    />
+                  )}
                   <div className="lms-shield" aria-hidden="true" />
-                  {user?.email && <span className="lms-watermark">{user.email}</span>}
                 </div>
               </div>
             </div>
@@ -195,18 +352,32 @@ export default function LearnCourse() {
           )}
 
           <div className="lms-ws__top">
-            <Link to="/learn" className="lms-ws__back">
-              <Icon name="back" size={16} /> All LMS Courses
-            </Link>
+            <div className="lms-ws__crumb">
+              <Link to="/learn" className="lms-ws__back">
+                <Icon name="back" size={16} /> All LMS Courses
+              </Link>
+              <span className="badge">{course.track}</span>
+            </div>
             <div className="lms-ws__head">
               <div>
-                <span className="badge">{course.track}</span>
                 <h1>{course.title}</h1>
               </div>
               {course.has_access ? (
-                <div className="lms-ws__prog">
-                  <span>{course.completed_count} / {course.lesson_count} classes ({course.progress_pct}%)</span>
-                  <div className="lms__bar"><span style={{ width: `${course.progress_pct}%` }} /></div>
+                <div className="lms-ws__head-r">
+                  <div className="lms-ws__prog">
+                    <span>
+                      {course.completed_count} / {course.lesson_count} classes ({course.progress_pct}%)
+                      {typeof course.days_left === 'number' ? ` · ${course.days_left}d access left` : ''}
+                    </span>
+                    <div className="lms__bar"><span style={{ width: `${course.progress_pct}%` }} /></div>
+                  </div>
+                  <button
+                    type="button"
+                    className="btn btn--sm btn--outline lms-ws__toggle"
+                    onClick={() => setSidebarOpen((v) => !v)}
+                  >
+                    {sidebarOpen ? 'Theater Mode' : 'Show Playlist'}
+                  </button>
                 </div>
               ) : (
                 <button type="button" className="btn btn--sm" onClick={() => setPayOpen(true)}>
@@ -226,42 +397,7 @@ export default function LearnCourse() {
               </button>
             </div>
           ) : (
-            <div className="lms-ws__grid">
-              <aside className="lms-ws__side" aria-label="Course curriculum">
-                {course.modules.map((mod) => (
-                  <div key={mod.title} className="lms-mod">
-                    <h2 className="lms-mod__title">{mod.title}</h2>
-                    <ul className="lms-mod__list">
-                      {mod.lessons.map((l) => {
-                        const active = current?.id === l.id
-                        return (
-                          <li key={l.id}>
-                            <button
-                              type="button"
-                              className={`lms-les ${active ? 'is-on' : ''}`}
-                              onClick={() => pickLesson(l)}
-                            >
-                              <span className={`lms-les__ic ${l.completed ? 'is-done' : ''}`}>
-                                {l.completed ? <Icon name="check" size={14} /> : (l.index + 1)}
-                              </span>
-                              <span className="lms-les__txt">
-                                <strong>{l.title}</strong>
-                                {l.topic && <small>{l.topic}</small>}
-                                <span className="lms-les__tags">
-                                  {l.has_video && <em>Video</em>}
-                                  {l.has_notes && <em>Notes</em>}
-                                  {l.has_task && <em>Task</em>}
-                                </span>
-                              </span>
-                            </button>
-                          </li>
-                        )
-                      })}
-                    </ul>
-                  </div>
-                ))}
-              </aside>
-
+            <div className={`lms-ws__grid ${sidebarOpen ? '' : 'is-theater'}`}>
               <section className="lms-ws__main">
                 {current && (
                   <div className="card lms-pane">
@@ -304,17 +440,49 @@ export default function LearnCourse() {
                     {tab === 'video' && current.has_video && (
                       <div className="lms-media">
                         <div className="ratio lms-media__frame" ref={videoWrapRef}>
-                          <iframe
-                            src={current.video_embed_url}
-                            title={current.title}
-                            allow="autoplay; fullscreen"
-                            allowFullScreen
-                          />
+                          {isDirectVideo ? (
+                            <video
+                              ref={videoRef}
+                              src={current.video_embed_url}
+                              controls
+                              playsInline
+                              controlsList="nodownload"
+                              onContextMenu={blockCopy}
+                              onTimeUpdate={(e) => {
+                                const v = e.currentTarget
+                                if (!completedRef.current && v.currentTime > maxWatchedRef.current + 1.5) {
+                                  v.currentTime = maxWatchedRef.current
+                                  return
+                                }
+                                if (v.currentTime > maxWatchedRef.current) maxWatchedRef.current = v.currentTime
+                                if (v.duration > 0 && v.currentTime / v.duration >= 0.9) markAutoComplete()
+                              }}
+                              onSeeking={(e) => {
+                                const v = e.currentTarget
+                                if (!completedRef.current && v.currentTime > maxWatchedRef.current + 1.5) {
+                                  v.currentTime = maxWatchedRef.current
+                                }
+                              }}
+                              onEnded={markAutoComplete}
+                            />
+                          ) : (
+                            <iframe
+                              ref={ytRef}
+                              src={current.video_embed_url}
+                              title={current.title}
+                              allow="autoplay; fullscreen"
+                              allowFullScreen
+                              onLoad={isYtVideo ? subscribeYt : undefined}
+                            />
+                          )}
                           <div className="lms-shield" aria-hidden="true" />
-                          {user?.email && <span className="lms-watermark">{user.email}</span>}
                         </div>
                         <div className="lms-media__bar">
-                          <span className="muted">Protected CWC Video Player</span>
+                          <span className="muted">
+                            {isYtVideo || isDirectVideo
+                              ? 'Protected CWC Player · No forward-seeking · Auto-pauses on tab switch'
+                              : 'Protected CWC Video Player'}
+                          </span>
                           <div className="lms-media__btns">
                             <button type="button" className="btn btn--sm btn--outline" onClick={() => setPopVideo(true)}>
                               Pop-up Player
@@ -406,15 +574,91 @@ export default function LearnCourse() {
                       <button
                         type="button"
                         className="btn btn--sm"
-                        disabled={curIdx < 0 || curIdx + 1 >= lessons.length}
-                        onClick={() => curIdx + 1 < lessons.length && pickLesson(lessons[curIdx + 1])}
+                        disabled={curIdx < 0 || curIdx + 1 >= lessons.length || !current.completed}
+                        title={!current.completed ? 'Complete current class to unlock next' : 'Go to next lesson'}
+                        onClick={() => curIdx + 1 < lessons.length && current.completed && pickLesson(lessons[curIdx + 1])}
                       >
-                        Next lesson →
+                        {!current.completed && curIdx + 1 < lessons.length ? (
+                          <><Icon name="lock" size={13} /> Finish to unlock</>
+                        ) : (
+                          'Next lesson →'
+                        )}
                       </button>
                     </footer>
                   </div>
                 )}
               </section>
+
+              {sidebarOpen && (
+                <aside className="lms-ws__side" aria-label="Course curriculum">
+                  <div className="lms-side__head">
+                    <strong>Course Content</strong>
+                    <span className="muted">{course.completed_count}/{course.lesson_count} done</span>
+                  </div>
+                  {course.modules.map((mod) => {
+                    const modDone = mod.lessons.filter((l) => l.completed).length
+                    const isOpen = openMods[mod.title] !== false
+                    return (
+                      <div key={mod.title} className="lms-mod">
+                        <button
+                          type="button"
+                          className="lms-mod__btn"
+                          aria-expanded={isOpen}
+                          onClick={() => toggleMod(mod.title)}
+                        >
+                          <span className="lms-mod__title">{mod.title}</span>
+                          <span className="lms-mod__meta">
+                            {modDone}/{mod.lessons.length}
+                            <span className={`lms-mod__chev ${isOpen ? 'is-open' : ''}`}>▾</span>
+                          </span>
+                        </button>
+                        {isOpen && (
+                          <ul className="lms-mod__list">
+                            {mod.lessons.map((l) => {
+                              const flatIdx = lessons.findIndex((x) => x.id === l.id)
+                              const locked = flatIdx > maxUnlockedIdx
+                              const active = current?.id === l.id
+                              return (
+                                <li key={l.id}>
+                                  <button
+                                    type="button"
+                                    disabled={locked}
+                                    title={locked ? 'Complete previous class to unlock' : l.title}
+                                    className={`lms-les ${active ? 'is-on' : ''} ${locked ? 'is-locked' : ''}`}
+                                    onClick={() => !locked && pickLesson(l)}
+                                  >
+                                    <span className={`lms-les__ic ${l.completed ? 'is-done' : active ? 'is-play' : ''}`}>
+                                      {locked ? (
+                                        <Icon name="lock" size={12} />
+                                      ) : l.completed ? (
+                                        <Icon name="check" size={14} />
+                                      ) : active ? (
+                                        '▶'
+                                      ) : (
+                                        l.index + 1
+                                      )}
+                                    </span>
+                                    <span className="lms-les__txt">
+                                      <strong>{l.title}</strong>
+                                      {l.topic && <small>{l.topic}</small>}
+                                      <span className="lms-les__tags">
+                                        {l.has_video && <em>Video</em>}
+                                        {l.has_notes && <em>Notes</em>}
+                                        {l.has_task && <em>Task</em>}
+                                        {active && <em className="is-live">Playing</em>}
+                                      </span>
+                                    </span>
+                                  </button>
+                                </li>
+                              )
+                            })}
+                          </ul>
+                        )}
+                      </div>
+                    )
+                  })}
+                </aside>
+              )}
             </div>
           )}
         </div>

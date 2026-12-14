@@ -3,8 +3,11 @@ import { Link } from 'react-router-dom'
 import { Async, PageHead } from '../components/ui.jsx'
 import Icon from '../components/Icon.jsx'
 import LMSPaywallModal from '../components/LMSPaywallModal.jsx'
+import LMSWelcomeModal from '../components/LMSWelcomeModal.jsx'
 import { useApi } from '../lib/useApi.js'
 import { useAuth } from '../context/AuthContext.jsx'
+
+const fmtDate = (iso) => (iso ? new Date(`${iso}T00:00:00`).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }) : '')
 
 export default function LearnHome() {
   const state = useApi('/lms/courses/')
@@ -14,6 +17,10 @@ export default function LearnHome() {
 
   const payload = state.data
   const hasAccess = Boolean(payload?.has_access)
+  const expired = Boolean(payload?.expired)
+  const deadline = payload?.deadline || ''
+  const daysLeft = payload?.days_left
+  const batches = payload?.batches || []
   const courses = Array.isArray(payload?.courses) ? payload.courses : (Array.isArray(payload) ? payload : [])
   const tracks = useMemo(() => ['All', ...new Set(courses.map((c) => c.track).filter(Boolean))], [courses])
   const filtered = track === 'All' ? courses : courses.filter((c) => c.track === track)
@@ -24,29 +31,48 @@ export default function LearnHome() {
     }
   }, [payload])
 
+  const timelinePct = typeof daysLeft === 'number' ? Math.max(4, Math.min(100, Math.round((daysLeft / 30) * 100))) : 100
+
   return (
     <>
-      <LMSPaywallModal open={payOpen} onClose={() => setPayOpen(false)} />
+      <LMSWelcomeModal payload={payload} />
+      <LMSPaywallModal open={payOpen} onClose={() => setPayOpen(false)} expired={expired} deadline={deadline} reason={payload?.reason} />
 
-      <PageHead eyebrow="CWC Paid LMS" title="LMS Learning Hub">
+      <PageHead eyebrow={hasAccess && batches.length ? `CWC LMS · ${batches.join(', ')}` : 'CWC Paid LMS'} title="LMS Learning Hub">
         Structured courses with recorded classes, study notes, and hands-on practice tasks for subscribed CWC students.
       </PageHead>
 
       <Async state={state} onRetry={state.reload}>
         {() => (
           <>
+            {hasAccess && deadline && (
+              <div className="lms-timeline" role="status">
+                <div className="lms-timeline__top">
+                  <span>
+                    <Icon name="clock" size={15} /> <strong>Access Timeline:</strong> Valid until {fmtDate(deadline)}
+                  </span>
+                  <span className={`lms-timeline__days ${daysLeft <= 3 ? 'is-soon' : ''}`}>
+                    {daysLeft === 0 ? 'Expires today' : `${daysLeft} day${daysLeft === 1 ? '' : 's'} left`}
+                  </span>
+                </div>
+                <div className="lms__bar"><span style={{ width: `${timelinePct}%` }} /></div>
+              </div>
+            )}
+
             {!hasAccess && (
               <div className="lms-callout">
                 <div>
-                  <strong>Subscribed Students Only</strong>
+                  <strong>{expired ? `Access Expired on ${fmtDate(deadline)}` : 'Subscribed Students Only'}</strong>
                   <p className="muted">
-                    {user
-                      ? `Signed in as ${user.email}. Activate your subscription to unlock all recordings, notes & tasks.`
-                      : 'Log in with your subscribed email or pay via QR code to unlock full LMS access.'}
+                    {expired
+                      ? 'Your LMS deadline has passed. Renew or contact your mentor to extend access.'
+                      : user
+                        ? `Signed in as ${user.email}. Activate your batch subscription to unlock your courses.`
+                        : 'Log in with your subscribed email or pay via QR code to unlock your batch courses.'}
                   </p>
                 </div>
                 <button type="button" className="btn btn--sm" onClick={() => setPayOpen(true)}>
-                  Unlock / Pay Now <Icon name="arrow" size={15} />
+                  {expired ? 'Renew Access' : 'Unlock / Pay Now'} <Icon name="arrow" size={15} />
                 </button>
               </div>
             )}

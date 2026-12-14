@@ -18,6 +18,8 @@ import RoadmapDetail from './pages/RoadmapDetail.jsx'
 import CourseTracks from './pages/CourseTracks.jsx'
 import FresherCourses from './pages/FresherCourses.jsx'
 import ExperiencedCourses from './pages/ExperiencedCourses.jsx'
+import LearnHome from './pages/LearnHome.jsx'
+import LearnCourse from './pages/LearnCourse.jsx'
 import CrackCompany from './pages/CrackCompany.jsx'
 import Courses from './pages/Courses.jsx'
 import SiteLayout from './components/PublicLayout.jsx'
@@ -80,6 +82,8 @@ export default function App() {
       <Route path="/roadmaps/:slug" element={<SiteLayout><RoadmapDetail /></SiteLayout>} />
       <Route path="/testimonials" element={<SiteLayout><Testimonials /></SiteLayout>} />
       <Route path="/courses" element={<SiteLayout><Courses /></SiteLayout>} />
+      <Route path="/learn" element={<SiteLayout><LearnHome /></SiteLayout>} />
+      <Route path="/learn/:slug" element={<SiteLayout><LearnCourse /></SiteLayout>} />
       <Route path="/crack-company" element={<SiteLayout><CrackCompany /></SiteLayout>} />
       <Route path="/jobs" element={<SiteLayout><Jobs /></SiteLayout>} />
       <Route path="/course-tracks" element={<SiteLayout><CourseTracks /></SiteLayout>} />

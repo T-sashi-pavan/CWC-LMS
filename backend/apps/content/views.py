@@ -280,16 +280,20 @@ class GoogleFormSubmitView(APIView):
 
 
 class LMSCourseList(APIView):
-    """GET /api/lms/courses/: list LMS courses with paid-access flag & per-user progress."""
+    """GET /api/lms/courses/: list batch-filtered LMS courses with deadline & per-user progress."""
 
     permission_classes = [AllowAny]
 
     def get(self, request):
-        from .lms_sheet import get_lms_courses, user_has_lms_access
+        from .lms_sheet import get_lms_courses, get_student_lms_access
         from .models import LMSLessonProgress
 
-        courses = get_lms_courses()
-        has_access = user_has_lms_access(request)
+        force = request.query_params.get("refresh") == "1"
+        courses = get_lms_courses(force=force)
+        access = get_student_lms_access(request, force=force)
+        has_access = access["has_access"]
+        allowed_slugs = access["allowed_slugs"]
+
         done_by_course: dict[str, set[str]] = {}
         if has_access and getattr(request.user, "is_authenticated", False):
             rows = LMSLessonProgress.objects.filter(user_id=request.user.id, completed=True).values_list("course_slug", "lesson_id")
@@ -298,6 +302,9 @@ class LMSCourseList(APIView):
 
         out = []
         for c in courses:
+            # For subscribed or expired students, show ONLY courses assigned to their batch
+            if (has_access or access["expired"]) and allowed_slugs is not None and c["slug"] not in allowed_slugs:
+                continue
             done = len(done_by_course.get(c["slug"], set()))
             total = c["lesson_count"] or 1
             out.append({
@@ -313,26 +320,37 @@ class LMSCourseList(APIView):
                 "completed_count": done if has_access else 0,
                 "progress_pct": round((done / total) * 100) if has_access else 0,
             })
-        resp = Response({"has_access": has_access, "courses": out})
+        resp = Response({
+            "has_access": has_access,
+            "reason": access["reason"],
+            "expired": access["expired"],
+            "deadline": access["deadline"],
+            "days_left": access["days_left"],
+            "batches": access["batches"],
+            "student_name": access["student_name"],
+            "courses": out,
+        })
         resp["Cache-Control"] = "no-store"
         return resp
 
 
 class LMSCourseDetail(APIView):
-    """GET /api/lms/courses/<slug>/: full modules/lessons only for paid/authorized students."""
+    """GET /api/lms/courses/<slug>/: full modules/lessons only for authorized batch & active deadline."""
 
     permission_classes = [AllowAny]
 
     def get(self, request, slug):
-        from .lms_sheet import gate_lms_course, get_lms_courses, user_has_lms_access
+        from .lms_sheet import gate_lms_course, get_lms_courses, get_student_lms_access
         from .models import LMSLessonProgress, LMSTaskSubmission
 
-        courses = get_lms_courses()
+        force = request.query_params.get("refresh") == "1"
+        courses = get_lms_courses(force=force)
         course = next((c for c in courses if c["slug"] == slug), None)
         if not course:
             return Response({"detail": "Course not found."}, status=404)
 
-        has_access = user_has_lms_access(request)
+        access = get_student_lms_access(request, course_slug=slug, force=force)
+        has_access = access["has_access"]
         completed_ids = set()
         submissions = {}
         if has_access and getattr(request.user, "is_authenticated", False):
@@ -349,7 +367,16 @@ class LMSCourseDetail(APIView):
                     "updated_at": s.updated_at.isoformat(),
                 }
 
-        resp = Response(gate_lms_course(course, has_access, completed_ids, submissions))
+        data = gate_lms_course(course, has_access, completed_ids, submissions)
+        data.update({
+            "reason": access["reason"],
+            "expired": access["expired"],
+            "deadline": access["deadline"],
+            "days_left": access["days_left"],
+            "batches": access["batches"],
+            "student_name": access["student_name"],
+        })
+        resp = Response(data)
         resp["Cache-Control"] = "no-store"
         return resp
 
@@ -363,10 +390,9 @@ class LMSLessonComplete(APIView):
         from .lms_sheet import user_has_lms_access
         from .models import LMSLessonProgress
 
-        if not user_has_lms_access(request):
-            return Response({"detail": "LMS access requires an active subscription."}, status=403)
-
         course_slug = (request.data.get("course_slug") or "").strip()[:80]
+        if not user_has_lms_access(request, course_slug=course_slug):
+            return Response({"detail": "LMS access expired or not active for this batch."}, status=403)
         completed = bool(request.data.get("completed", True))
         obj, _ = LMSLessonProgress.objects.update_or_create(
             user_id=request.user.id,
@@ -385,10 +411,9 @@ class LMSLessonSubmit(APIView):
         from .lms_sheet import user_has_lms_access
         from .models import LMSTaskSubmission
 
-        if not user_has_lms_access(request):
-            return Response({"detail": "LMS access requires an active subscription."}, status=403)
-
         course_slug = (request.data.get("course_slug") or "").strip()[:80]
+        if not user_has_lms_access(request, course_slug=course_slug):
+            return Response({"detail": "LMS access expired or not active for this batch."}, status=403)
         submission_url = (request.data.get("submission_url") or "").strip()[:500]
         notes = (request.data.get("notes") or "").strip()[:2000]
         if not submission_url and not notes:
