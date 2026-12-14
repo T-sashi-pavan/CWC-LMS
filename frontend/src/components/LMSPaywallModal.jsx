@@ -3,14 +3,31 @@ import { Link } from 'react-router-dom'
 import Icon from './Icon.jsx'
 import { useAuth } from '../context/AuthContext.jsx'
 
-const QR_SRC = import.meta.env.VITE_LMS_QR_URL || ''
+const QR_SRC = import.meta.env.VITE_LMS_QR_URL || '/cwc-upi-qr.jpg'
+const UPI_ID = '6304443883@axl'
+const WA_NUMBER = '916304443883'
 
 export default function LMSPaywallModal({ open, onClose, expired = false, deadline = '', reason = '' }) {
   const { user } = useAuth()
   const [showQr, setShowQr] = useState(false)
   const [qrMissing, setQrMissing] = useState(false)
+  const [copied, setCopied] = useState(false)
 
   if (!open) return null
+
+  const copyUpi = () => {
+    if (navigator.clipboard?.writeText) {
+      navigator.clipboard.writeText(UPI_ID).then(() => {
+        setCopied(true)
+        setTimeout(() => setCopied(false), 2000)
+      }).catch(() => {})
+    }
+  }
+
+  const waText = encodeURIComponent(
+    `Hi CWC Team, I completed the UPI payment for LMS access.\nRegistered email: ${user?.email || '(enter your email)'}\nUTR / Transaction ID: \n(Attaching payment screenshot)`,
+  )
+  const waHref = `https://wa.me/${WA_NUMBER}?text=${waText}`
 
   const formattedDeadline = deadline
     ? new Date(`${deadline}T00:00:00`).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })
@@ -96,12 +113,22 @@ export default function LMSPaywallModal({ open, onClose, expired = false, deadli
               )}
             </div>
 
+            <div className="lms-upi-box">
+              <small className="muted">Facing any issue with the QR code? Pay using our official UPI ID:</small>
+              <div className="lms-upi-row">
+                <code>{UPI_ID}</code>
+                <button type="button" className="btn btn--sm btn--outline" onClick={copyUpi}>
+                  {copied ? 'Copied ✓' : 'Copy UPI ID'}
+                </button>
+              </div>
+            </div>
+
             <div className="lms-pay__acts">
               <button type="button" className="btn btn--outline btn--sm" onClick={() => setShowQr(false)}>
                 ← Back
               </button>
-              <a href="tel:+917801038682" className="btn btn--sm">
-                Call Support: +91 78010 38682
+              <a href={waHref} target="_blank" rel="noopener noreferrer" className="btn btn--sm">
+                Message on WhatsApp
               </a>
             </div>
           </div>
