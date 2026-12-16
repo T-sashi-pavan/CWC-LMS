@@ -407,16 +407,22 @@ export default function LearnCourse() {
                         <h2>{current.title}</h2>
                         {current.topic && <p className="muted">{current.topic}</p>}
                       </div>
-                      <div className="lms-pane__acts">
-                        <button
-                          type="button"
-                          className={`btn btn--sm ${current.completed ? '' : 'btn--outline'}`}
-                          onClick={toggleComplete}
-                          disabled={busyDone}
-                        >
-                          <Icon name="check" size={15} /> {current.completed ? 'Completed' : 'Mark complete'}
-                        </button>
-                      </div>
+                      {!current.has_video ? (
+                        <div className="lms-pane__acts">
+                          <button
+                            type="button"
+                            className={`btn btn--sm ${current.completed ? '' : 'btn--outline'}`}
+                            onClick={toggleComplete}
+                            disabled={busyDone}
+                          >
+                            <Icon name="check" size={15} /> {current.completed ? 'Completed' : 'Mark complete'}
+                          </button>
+                        </div>
+                      ) : current.completed ? (
+                        <div className="lms-pane__acts">
+                          <span className="badge"><Icon name="check" size={14} /> Completed</span>
+                        </div>
+                      ) : null}
                     </header>
 
                     <div className="lms-tabs" role="tablist">
@@ -574,11 +580,11 @@ export default function LearnCourse() {
                       <button
                         type="button"
                         className="btn btn--sm"
-                        disabled={curIdx < 0 || curIdx + 1 >= lessons.length || !current.completed}
-                        title={!current.completed ? 'Complete current class to unlock next' : 'Go to next lesson'}
-                        onClick={() => curIdx + 1 < lessons.length && current.completed && pickLesson(lessons[curIdx + 1])}
+                        disabled={curIdx < 0 || curIdx + 1 >= lessons.length || ((isYtVideo || isDirectVideo) && !current.completed)}
+                        title={(isYtVideo || isDirectVideo) && !current.completed ? 'Watch >= 90% to unlock next' : 'Go to next lesson'}
+                        onClick={() => curIdx + 1 < lessons.length && (!(isYtVideo || isDirectVideo) || current.completed) && pickLesson(lessons[curIdx + 1])}
                       >
-                        {!current.completed && curIdx + 1 < lessons.length ? (
+                        {(isYtVideo || isDirectVideo) && !current.completed && curIdx + 1 < lessons.length ? (
                           <><Icon name="lock" size={13} /> Finish to unlock</>
                         ) : (
                           'Next lesson →'
@@ -616,7 +622,11 @@ export default function LearnCourse() {
                           <ul className="lms-mod__list">
                             {mod.lessons.map((l) => {
                               const flatIdx = lessons.findIndex((x) => x.id === l.id)
-                              const locked = flatIdx > maxUnlockedIdx
+                              const canTrackPrev = Boolean(
+                                l.video_embed_url &&
+                                (l.video_embed_url.includes('youtube') || /\.(mp4|webm|ogg)(\?.*)?$/i.test(l.video_embed_url) || l.video_embed_url.includes('/video/')),
+                              )
+                              const locked = canTrackPrev && flatIdx > maxUnlockedIdx
                               const active = current?.id === l.id
                               return (
                                 <li key={l.id}>
