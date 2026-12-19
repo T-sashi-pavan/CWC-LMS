@@ -92,11 +92,16 @@ export default function LearnCourse() {
     (/\.(mp4|webm|ogg)(\?.*)?$/i.test(current.video_embed_url) || current.video_embed_url.includes('/video/')),
   )
 
-  const markAutoComplete = async () => {
-    if (!current || !user || completedRef.current || current.completed) return
-    completedRef.current = true
+  const isDriveVideo = Boolean(current?.has_video && current?.video_embed_url && !isYtVideo && !isDirectVideo)
+
+  const markAutoComplete = async (target = current) => {
+    if (!target || !user || !course?.has_access || target.completed) return
+    if (target.id === current?.id) {
+      if (completedRef.current) return
+      completedRef.current = true
+    }
     try {
-      await api(`/lms/lessons/${current.id}/complete/`, {
+      await api(`/lms/lessons/${target.id}/complete/`, {
         method: 'POST',
         body: JSON.stringify({ course_slug: course.slug, completed: true }),
       })
@@ -106,7 +111,7 @@ export default function LearnCourse() {
         const modules = prev.modules.map((m) => ({
           ...m,
           lessons: m.lessons.map((l) => {
-            const c = l.id === current.id ? true : l.completed
+            const c = l.id === target.id ? true : l.completed
             if (c) done += 1
             return { ...l, completed: c }
           }),
@@ -119,9 +124,24 @@ export default function LearnCourse() {
         }
       })
     } catch {
-      completedRef.current = false
+      if (target.id === current?.id) completedRef.current = false
     }
   }
+
+  // Auto-track Google Drive /preview video lessons after 45s of active viewing (no manual button needed)
+  useEffect(() => {
+    if (!isDriveVideo || !course?.has_access || !user || current?.completed || tab !== 'video') return undefined
+    let activeSeconds = 0
+    const timer = setInterval(() => {
+      if (document.hidden) return
+      activeSeconds += 1
+      if (activeSeconds >= 45) {
+        clearInterval(timer)
+        markAutoComplete(current)
+      }
+    }, 1000)
+    return () => clearInterval(timer)
+  }, [isDriveVideo, course?.has_access, user?.id, current?.id, current?.completed, tab]) // eslint-disable-line react-hooks/exhaustive-deps
 
   const pauseActivePlayer = () => {
     if (videoRef.current && !videoRef.current.paused) {
@@ -582,7 +602,12 @@ export default function LearnCourse() {
                         className="btn btn--sm"
                         disabled={curIdx < 0 || curIdx + 1 >= lessons.length || ((isYtVideo || isDirectVideo) && !current.completed)}
                         title={(isYtVideo || isDirectVideo) && !current.completed ? 'Watch >= 90% to unlock next' : 'Go to next lesson'}
-                        onClick={() => curIdx + 1 < lessons.length && (!(isYtVideo || isDirectVideo) || current.completed) && pickLesson(lessons[curIdx + 1])}
+                        onClick={() => {
+                          if (curIdx + 1 >= lessons.length) return
+                          if ((isYtVideo || isDirectVideo) && !current.completed) return
+                          if (isDriveVideo && !current.completed) markAutoComplete(current)
+                          pickLesson(lessons[curIdx + 1])
+                        }}
                       >
                         {(isYtVideo || isDirectVideo) && !current.completed && curIdx + 1 < lessons.length ? (
                           <><Icon name="lock" size={13} /> Finish to unlock</>
