@@ -27,6 +27,7 @@ export default function LearnCourse() {
   const [payOpen, setPayOpen] = useState(false)
   const [popVideo, setPopVideo] = useState(false)
   const [modalDoc, setModalDoc] = useState(null)
+  const [streamFailed, setStreamFailed] = useState(false)
   const [sidebarOpen, setSidebarOpen] = useState(true)
   const [openMods, setOpenMods] = useState({})
   const videoWrapRef = useRef(null)
@@ -82,26 +83,25 @@ export default function LearnCourse() {
     setSubErr('')
     setPopVideo(false)
     setModalDoc(null)
+    setStreamFailed(false)
     maxWatchedRef.current = 0
     completedRef.current = Boolean(current.completed)
   }, [current?.id]) // eslint-disable-line react-hooks/exhaustive-deps
 
-  const isYtVideo = Boolean(current?.video_embed_url && current.video_embed_url.includes('youtube'))
+  const activeStreamUrl = !streamFailed ? (current?.video_stream_url || '') : ''
+  const isYtVideo = Boolean(!activeStreamUrl && current?.video_embed_url && current.video_embed_url.includes('youtube'))
   const isDirectVideo = Boolean(
-    current?.video_embed_url &&
-    (/\.(mp4|webm|ogg)(\?.*)?$/i.test(current.video_embed_url) || current.video_embed_url.includes('/video/')),
+    activeStreamUrl ||
+    (current?.video_embed_url &&
+      (/\.(mp4|webm|ogg)(\?.*)?$/i.test(current.video_embed_url) || current.video_embed_url.includes('/video/'))),
   )
+  const directVideoSrc = activeStreamUrl || current?.video_embed_url || ''
 
-  const isDriveVideo = Boolean(current?.has_video && current?.video_embed_url && !isYtVideo && !isDirectVideo)
-
-  const markAutoComplete = async (target = current) => {
-    if (!target || !user || !course?.has_access || target.completed) return
-    if (target.id === current?.id) {
-      if (completedRef.current) return
-      completedRef.current = true
-    }
+  const markAutoComplete = async () => {
+    if (!current || !user || completedRef.current || current.completed) return
+    completedRef.current = true
     try {
-      await api(`/lms/lessons/${target.id}/complete/`, {
+      await api(`/lms/lessons/${current.id}/complete/`, {
         method: 'POST',
         body: JSON.stringify({ course_slug: course.slug, completed: true }),
       })
@@ -111,7 +111,7 @@ export default function LearnCourse() {
         const modules = prev.modules.map((m) => ({
           ...m,
           lessons: m.lessons.map((l) => {
-            const c = l.id === target.id ? true : l.completed
+            const c = l.id === current.id ? true : l.completed
             if (c) done += 1
             return { ...l, completed: c }
           }),
@@ -124,24 +124,9 @@ export default function LearnCourse() {
         }
       })
     } catch {
-      if (target.id === current?.id) completedRef.current = false
+      completedRef.current = false
     }
   }
-
-  // Auto-track Google Drive /preview video lessons after 45s of active viewing (no manual button needed)
-  useEffect(() => {
-    if (!isDriveVideo || !course?.has_access || !user || current?.completed || tab !== 'video') return undefined
-    let activeSeconds = 0
-    const timer = setInterval(() => {
-      if (document.hidden) return
-      activeSeconds += 1
-      if (activeSeconds >= 45) {
-        clearInterval(timer)
-        markAutoComplete(current)
-      }
-    }, 1000)
-    return () => clearInterval(timer)
-  }, [isDriveVideo, course?.has_access, user?.id, current?.id, current?.completed, tab]) // eslint-disable-line react-hooks/exhaustive-deps
 
   const pauseActivePlayer = () => {
     if (videoRef.current && !videoRef.current.paused) {
@@ -178,7 +163,7 @@ export default function LearnCourse() {
     }
   }, [tab, current?.id]) // eslint-disable-line react-hooks/exhaustive-deps
 
-  // YouTube iframe JS API: block forward-seeking and auto-complete at >= 90% or ended
+  // YouTube iframe JS API: mark completed only when full video finishes (playerState === 0)
   useEffect(() => {
     if (!isYtVideo || tab !== 'video') return undefined
     const onMsg = (e) => {
@@ -186,21 +171,7 @@ export default function LearnCourse() {
       let msg
       try { msg = typeof e.data === 'string' ? JSON.parse(e.data) : e.data } catch { return }
       if (!msg || msg.event !== 'infoDelivery' || !msg.info) return
-      const { currentTime, duration, playerState } = msg.info
-      if (typeof currentTime === 'number') {
-        if (!completedRef.current && currentTime > maxWatchedRef.current + 2.5) {
-          ytRef.current.contentWindow.postMessage(
-            JSON.stringify({ event: 'command', func: 'seekTo', args: [maxWatchedRef.current, true] }),
-            '*',
-          )
-          return
-        }
-        if (currentTime > maxWatchedRef.current) maxWatchedRef.current = currentTime
-        if (typeof duration === 'number' && duration > 0 && currentTime / duration >= 0.9) {
-          markAutoComplete()
-        }
-      }
-      if (playerState === 0) markAutoComplete()
+      if (msg.info.playerState === 0) markAutoComplete()
     }
     window.addEventListener('message', onMsg)
     return () => window.removeEventListener('message', onMsg)
@@ -317,27 +288,13 @@ export default function LearnCourse() {
                   {isDirectVideo ? (
                     <video
                       ref={videoRef}
-                      src={current.video_embed_url}
+                      src={directVideoSrc}
                       controls
                       autoPlay
                       playsInline
                       controlsList="nodownload"
                       onContextMenu={blockCopy}
-                      onTimeUpdate={(e) => {
-                        const v = e.currentTarget
-                        if (!completedRef.current && v.currentTime > maxWatchedRef.current + 1.5) {
-                          v.currentTime = maxWatchedRef.current
-                          return
-                        }
-                        if (v.currentTime > maxWatchedRef.current) maxWatchedRef.current = v.currentTime
-                        if (v.duration > 0 && v.currentTime / v.duration >= 0.9) markAutoComplete()
-                      }}
-                      onSeeking={(e) => {
-                        const v = e.currentTarget
-                        if (!completedRef.current && v.currentTime > maxWatchedRef.current + 1.5) {
-                          v.currentTime = maxWatchedRef.current
-                        }
-                      }}
+                      onError={() => activeStreamUrl && setStreamFailed(true)}
                       onEnded={markAutoComplete}
                     />
                   ) : (
@@ -469,26 +426,12 @@ export default function LearnCourse() {
                           {isDirectVideo ? (
                             <video
                               ref={videoRef}
-                              src={current.video_embed_url}
+                              src={directVideoSrc}
                               controls
                               playsInline
                               controlsList="nodownload"
                               onContextMenu={blockCopy}
-                              onTimeUpdate={(e) => {
-                                const v = e.currentTarget
-                                if (!completedRef.current && v.currentTime > maxWatchedRef.current + 1.5) {
-                                  v.currentTime = maxWatchedRef.current
-                                  return
-                                }
-                                if (v.currentTime > maxWatchedRef.current) maxWatchedRef.current = v.currentTime
-                                if (v.duration > 0 && v.currentTime / v.duration >= 0.9) markAutoComplete()
-                              }}
-                              onSeeking={(e) => {
-                                const v = e.currentTarget
-                                if (!completedRef.current && v.currentTime > maxWatchedRef.current + 1.5) {
-                                  v.currentTime = maxWatchedRef.current
-                                }
-                              }}
+                              onError={() => activeStreamUrl && setStreamFailed(true)}
                               onEnded={markAutoComplete}
                             />
                           ) : (
@@ -506,7 +449,7 @@ export default function LearnCourse() {
                         <div className="lms-media__bar">
                           <span className="muted">
                             {isYtVideo || isDirectVideo
-                              ? 'Protected CWC Player · No forward-seeking · Auto-pauses on tab switch'
+                              ? 'Protected CWC Player · Auto-pauses on tab switch'
                               : 'Protected CWC Video Player'}
                           </span>
                           <div className="lms-media__btns">
@@ -600,20 +543,10 @@ export default function LearnCourse() {
                       <button
                         type="button"
                         className="btn btn--sm"
-                        disabled={curIdx < 0 || curIdx + 1 >= lessons.length || ((isYtVideo || isDirectVideo) && !current.completed)}
-                        title={(isYtVideo || isDirectVideo) && !current.completed ? 'Watch >= 90% to unlock next' : 'Go to next lesson'}
-                        onClick={() => {
-                          if (curIdx + 1 >= lessons.length) return
-                          if ((isYtVideo || isDirectVideo) && !current.completed) return
-                          if (isDriveVideo && !current.completed) markAutoComplete(current)
-                          pickLesson(lessons[curIdx + 1])
-                        }}
+                        disabled={curIdx < 0 || curIdx + 1 >= lessons.length}
+                        onClick={() => curIdx + 1 < lessons.length && pickLesson(lessons[curIdx + 1])}
                       >
-                        {(isYtVideo || isDirectVideo) && !current.completed && curIdx + 1 < lessons.length ? (
-                          <><Icon name="lock" size={13} /> Finish to unlock</>
-                        ) : (
-                          'Next lesson →'
-                        )}
+                        Next lesson →
                       </button>
                     </footer>
                   </div>
@@ -646,26 +579,17 @@ export default function LearnCourse() {
                         {isOpen && (
                           <ul className="lms-mod__list">
                             {mod.lessons.map((l) => {
-                              const flatIdx = lessons.findIndex((x) => x.id === l.id)
-                              const canTrackPrev = Boolean(
-                                l.video_embed_url &&
-                                (l.video_embed_url.includes('youtube') || /\.(mp4|webm|ogg)(\?.*)?$/i.test(l.video_embed_url) || l.video_embed_url.includes('/video/')),
-                              )
-                              const locked = canTrackPrev && flatIdx > maxUnlockedIdx
                               const active = current?.id === l.id
                               return (
                                 <li key={l.id}>
                                   <button
                                     type="button"
-                                    disabled={locked}
-                                    title={locked ? 'Complete previous class to unlock' : l.title}
-                                    className={`lms-les ${active ? 'is-on' : ''} ${locked ? 'is-locked' : ''}`}
-                                    onClick={() => !locked && pickLesson(l)}
+                                    title={l.title}
+                                    className={`lms-les ${active ? 'is-on' : ''}`}
+                                    onClick={() => pickLesson(l)}
                                   >
                                     <span className={`lms-les__ic ${l.completed ? 'is-done' : active ? 'is-play' : ''}`}>
-                                      {locked ? (
-                                        <Icon name="lock" size={12} />
-                                      ) : l.completed ? (
+                                      {l.completed ? (
                                         <Icon name="check" size={14} />
                                       ) : active ? (
                                         '▶'

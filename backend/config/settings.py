@@ -156,6 +156,8 @@ LMS_SHEET_URL = os.environ.get("LMS_SHEET_URL", "").strip()
 LMS_SHEET_TTL = int(os.environ.get("LMS_SHEET_TTL", "60") or 60)
 LMS_SHEET_SECRET = os.environ.get("LMS_SHEET_SECRET", "").strip()
 LMS_PAID_ONLY = os.environ.get("LMS_PAID_ONLY", "True").lower() == "true"
+LMS_STREAM_URL = os.environ.get("LMS_STREAM_URL", "").strip().rstrip("/")
+LMS_STREAM_SECRET = os.environ.get("LMS_STREAM_SECRET", "").strip()
 
 VAPID_PUBLIC_KEY = os.environ.get("VAPID_PUBLIC_KEY", "").strip()
 VAPID_PRIVATE_KEY = os.environ.get("VAPID_PRIVATE_KEY", "").strip()

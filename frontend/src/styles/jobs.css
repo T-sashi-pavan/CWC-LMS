@@ -340,7 +340,7 @@
 .lms-pane__head p { margin: 0; font-size: 14px; }
 .lms-tabs { display: flex; flex-wrap: wrap; gap: 8px; }
 .lms-media__frame { border-radius: 14px; overflow: hidden; background: #000; border: 1px solid var(--line); }
-.lms-media__frame iframe { width: 100%; height: 100%; border: 0; }
+.lms-media__frame iframe, .lms-media__frame video { width: 100%; height: 100%; border: 0; display: block; }
 .lms-doc { border-radius: 14px; overflow: hidden; border: 1px solid var(--line); background: #fff; }
 .lms-doc iframe { width: 100%; height: 520px; border: 0; display: block; }
 .lms-media__bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-top: 10px; font-size: 13px; }

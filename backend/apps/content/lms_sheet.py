@@ -8,6 +8,7 @@ Rows with Active = no / closed / inactive / 0 / false are hidden.
 """
 import csv
 import hashlib
+import hmac
 import io
 import json
 import logging
@@ -103,6 +104,25 @@ _COURSE_META = {
 
 def _slugify(text: str) -> str:
     return re.sub(r"[^a-z0-9]+", "-", (text or "").strip().lower()).strip("-") or "course"
+
+
+def _extract_drive_file_id(url: str) -> str:
+    m = re.match(r"^https://drive\.google\.com/file/d/([A-Za-z0-9_-]+)(?:/[^?]*)?(?:\?.*)?$", (url or "").strip())
+    return m.group(1) if m else ""
+
+
+def _sign_stream_url(raw_video_url: str, ttl_seconds: int = 14400) -> str:
+    """Return a short-lived HMAC-signed Cloudflare Worker stream URL for Google Drive videos."""
+    base = getattr(settings, "LMS_STREAM_URL", "")
+    secret = getattr(settings, "LMS_STREAM_SECRET", "")
+    if not base or not secret:
+        return ""
+    fid = _extract_drive_file_id(raw_video_url)
+    if not fid:
+        return ""
+    exp = int(time.time()) + ttl_seconds
+    sig = hmac.new(secret.encode("utf-8"), f"{fid}:{exp}".encode("utf-8"), hashlib.sha256).hexdigest()
+    return f"{base}/?fid={fid}&exp={exp}&sig={sig}"
 
 
 def _embed_url(url: str) -> str:
@@ -660,6 +680,7 @@ def gate_lms_course(course: dict, has_access: bool, completed_ids: set[str] | No
                 "locked": False,
                 "completed": is_done,
                 "submission": submissions.get(l["id"]),
+                "video_stream_url": _sign_stream_url(l["video_embed_url"]),
                 "video_embed_url": l["video_embed_url"],
                 "notes_embed_url": l["notes_embed_url"],
                 "task_text": l["task_text"],
