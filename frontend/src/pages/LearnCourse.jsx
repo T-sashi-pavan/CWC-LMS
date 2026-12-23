@@ -491,19 +491,30 @@ export default function LearnCourse() {
                         {current.task_links?.length > 0 && (
                           <div className="lms-task__links">
                             {current.task_links.map((tl, i) => (
-                              <button
-                                key={tl.label + i}
-                                type="button"
-                                className="lms-task__link"
-                                onClick={() => {
-                                  if (tl.embed_url) setModalDoc(tl)
-                                }}
-                                disabled={!tl.embed_url}
-                              >
-                                <Icon name="code" size={16} />
-                                <span>{tl.label} {current.task_links.length > 1 ? `#${i + 1}` : ''}</span>
-                                <small>{tl.embed_url ? 'View Inside LMS' : 'Practice'}</small>
-                              </button>
+                              tl.embed_url ? (
+                                <button
+                                  key={tl.label + i}
+                                  type="button"
+                                  className="lms-task__link"
+                                  onClick={() => setModalDoc(tl)}
+                                >
+                                  <Icon name="code" size={16} />
+                                  <span>{tl.label} {current.task_links.length > 1 ? `#${i + 1}` : ''}</span>
+                                  <small>View Inside LMS</small>
+                                </button>
+                              ) : (
+                                <a
+                                  key={tl.label + i}
+                                  href={tl.url}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  className="lms-task__link"
+                                >
+                                  <Icon name="code" size={16} />
+                                  <span>{tl.label} {current.task_links.length > 1 ? `#${i + 1}` : ''}</span>
+                                  <small>Open Link ↗</small>
+                                </a>
+                              )
                             ))}
                           </div>
                         )}
