@@ -1,7 +1,9 @@
 import { useEffect, useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import Icon from './Icon.jsx'
+import { api } from '../lib/api.js'
 import { useApi } from '../lib/useApi.js'
+import { useAuth } from '../context/AuthContext.jsx'
 import { PLAYLISTS, TOTAL_VIDEOS } from '../data/courses.js'
 
 const FALLBACK = ['Fresher openings', 'Python developer roles', 'Data analyst roles', 'Remote and hybrid jobs', 'Interview-ready? Apply now']
@@ -76,16 +78,33 @@ const COURSE_ICONS = [
   },
 ]
 
-// Highlight banner below the home hero for both visitors and logged-in users, with real course/lesson counts.
-export function CoursesHighlightBanner() {
+function useFreeCoursesSummary() {
+  const { user } = useAuth()
   const { data } = useApi('/courses/sheet/')
+  const [members, setMembers] = useState([])
+
+  useEffect(() => {
+    if (!user) { setMembers([]); return undefined }
+    let live = true
+    api('/courses/members/').then((d) => { if (live && Array.isArray(d)) setMembers(d) }).catch(() => {})
+    return () => { live = false }
+  }, [user])
+
   const sheetList = Array.isArray(data) ? data : []
-  const totalCourses = PLAYLISTS.length + sheetList.length
+  const totalCourses = PLAYLISTS.length + members.length + sheetList.length
+  const memberLessons = members.reduce((sum, c) => sum + (c.videos || []).length, 0)
   const sheetLessons = sheetList.reduce(
     (sum, c) => sum + (c.videos || []).filter((v) => !v.coming_soon).length,
     0,
   )
-  const totalLessons = TOTAL_VIDEOS + sheetLessons
+  const totalLessons = TOTAL_VIDEOS + memberLessons + sheetLessons
+  const featured = sheetList[0]?.label || PLAYLISTS[0]?.label || 'Python & AI'
+  return { totalCourses, totalLessons, featured }
+}
+
+// Highlight banner below the home hero for both visitors and logged-in users, with real course/lesson counts.
+export function CoursesHighlightBanner() {
+  const { totalCourses, totalLessons } = useFreeCoursesSummary()
 
   return (
     <div className="cbanner" role="region" aria-label="Free courses highlight">
@@ -118,12 +137,8 @@ const writeCoursesNudge = () => { try { sessionStorage.setItem(COURSES_NUDGE_KEY
 // Immediate home-page pop-up alert for both logged-in and unlogged users highlighting free courses.
 export function CoursesNudge() {
   const { pathname } = useLocation()
-  const { data } = useApi('/courses/sheet/')
+  const { totalCourses, featured } = useFreeCoursesSummary()
   const [open, setOpen] = useState(() => !readCoursesNudge())
-
-  const sheetList = Array.isArray(data) ? data : []
-  const totalCourses = PLAYLISTS.length + sheetList.length
-  const featured = sheetList[0]?.label || PLAYLISTS[0]?.label || 'Python & AI'
 
   const close = () => { setOpen(false); writeCoursesNudge() }
   if (!open || pathname !== '/') return null
