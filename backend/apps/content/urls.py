@@ -4,6 +4,7 @@ from . import views
 
 urlpatterns = [
     path("agent/catalog/", views.AgentCatalogView.as_view()),
+    path("mcp/", views.AgentMCPView.as_view()),
     path("roadmaps/", views.RoadmapList.as_view()),
     path("roadmaps/<slug:slug>/", views.RoadmapDetail.as_view()),
     path("interviews/", views.InterviewList.as_view()),

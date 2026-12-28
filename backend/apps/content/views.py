@@ -470,3 +470,91 @@ class AgentCatalogView(APIView):
                 Job.objects.values("title", "company", "location", "job_type", "apply_url")[: 20 - len(live_jobs)]
             )
         return Response({"roadmaps": roadmaps, "jobs": live_jobs})
+
+
+class AgentMCPView(APIView):
+    """POST /api/mcp/: JSON-RPC 2.0 MCP endpoint for Copilot Studio (X-API-Key protected)."""
+
+    permission_classes = [AllowAny]
+
+    def post(self, request):
+        expected_key = os.environ.get("AGENT_API_KEY", "")
+        provided_key = request.headers.get("X-API-Key", "")
+        if not expected_key or not hmac.compare_digest(provided_key, expected_key):
+            return Response({"detail": "Unauthorized"}, status=401)
+
+        body = request.data if isinstance(request.data, dict) else {}
+        rpc_id = body.get("id")
+        method = body.get("method", "")
+
+        if method == "initialize":
+            return Response({
+                "jsonrpc": "2.0",
+                "id": rpc_id,
+                "result": {
+                    "protocolVersion": "2024-11-05",
+                    "capabilities": {"tools": {}},
+                    "serverInfo": {"name": "cwc-catalog-mcp", "version": "1.0.0"},
+                },
+            })
+        if method == "notifications/initialized":
+            return Response(status=202)
+        if method == "tools/list":
+            return Response({
+                "jsonrpc": "2.0",
+                "id": rpc_id,
+                "result": {
+                    "tools": [
+                        {
+                            "name": "get_cwc_catalog",
+                            "description": "Fetch live CWC roadmaps and open job listings from the database.",
+                            "inputSchema": {
+                                "type": "object",
+                                "properties": {},
+                            },
+                        }
+                    ]
+                },
+            })
+        if method == "tools/call":
+            tool_name = (body.get("params") or {}).get("name")
+            if tool_name != "get_cwc_catalog":
+                return Response({
+                    "jsonrpc": "2.0",
+                    "id": rpc_id,
+                    "error": {"code": -32601, "message": f"Unknown tool: {tool_name}"},
+                }, status=400)
+            roadmaps = list(
+                Roadmap.objects.values("slug", "title", "category", "is_pro")[:20]
+            )
+            live_jobs = [
+                {
+                    "title": j.get("title", ""),
+                    "company": j.get("company", ""),
+                    "location": j.get("location", ""),
+                    "job_type": j.get("job_type", ""),
+                    "apply_url": j.get("apply_url", ""),
+                }
+                for j in sheet_jobs()[:20]
+            ]
+            if len(live_jobs) < 20:
+                live_jobs.extend(
+                    Job.objects.values("title", "company", "location", "job_type", "apply_url")[: 20 - len(live_jobs)]
+                )
+            return Response({
+                "jsonrpc": "2.0",
+                "id": rpc_id,
+                "result": {
+                    "content": [
+                        {
+                            "type": "text",
+                            "text": json.dumps({"roadmaps": roadmaps, "jobs": live_jobs}),
+                        }
+                    ]
+                },
+            })
+        return Response({
+            "jsonrpc": "2.0",
+            "id": rpc_id,
+            "error": {"code": -32601, "message": f"Method not found: {method}"},
+        }, status=400)
