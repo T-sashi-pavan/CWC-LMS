@@ -28,6 +28,7 @@ export default function LearnCourse() {
   const [popVideo, setPopVideo] = useState(false)
   const [modalDoc, setModalDoc] = useState(null)
   const [streamFailed, setStreamFailed] = useState(false)
+  const [speed, setSpeed] = useState(1)
   const [sidebarOpen, setSidebarOpen] = useState(true)
   const [openMods, setOpenMods] = useState({})
   const videoWrapRef = useRef(null)
@@ -137,11 +138,26 @@ export default function LearnCourse() {
     }
   }
 
+  const applyPlaybackSpeed = (rate = speed) => {
+    if (videoRef.current) videoRef.current.playbackRate = rate
+    if (ytRef.current?.contentWindow) {
+      ytRef.current.contentWindow.postMessage(
+        JSON.stringify({ event: 'command', func: 'setPlaybackRate', args: [rate] }),
+        '*',
+      )
+    }
+  }
+
+  useEffect(() => {
+    applyPlaybackSpeed(speed)
+  }, [speed, current?.id, popVideo, tab]) // eslint-disable-line react-hooks/exhaustive-deps
+
   const subscribeYt = () => {
     const win = ytRef.current?.contentWindow
     if (!win || !current) return
     win.postMessage(JSON.stringify({ event: 'listening', id: `lms-${current.id}` }), '*')
     win.postMessage(JSON.stringify({ event: 'command', func: 'addEventListener', args: ['onStateChange'] }), '*')
+    applyPlaybackSpeed(speed)
   }
 
   // Pause automatically when switching browser tabs or scrolling the player out of view
@@ -294,6 +310,7 @@ export default function LearnCourse() {
                       playsInline
                       controlsList="nodownload"
                       onContextMenu={blockCopy}
+                      onLoadedMetadata={() => applyPlaybackSpeed(speed)}
                       onError={() => activeStreamUrl && setStreamFailed(true)}
                       onEnded={markAutoComplete}
                     />
@@ -431,6 +448,7 @@ export default function LearnCourse() {
                               playsInline
                               controlsList="nodownload"
                               onContextMenu={blockCopy}
+                              onLoadedMetadata={() => applyPlaybackSpeed(speed)}
                               onError={() => activeStreamUrl && setStreamFailed(true)}
                               onEnded={markAutoComplete}
                             />
@@ -453,6 +471,18 @@ export default function LearnCourse() {
                               : 'Protected CWC Video Player'}
                           </span>
                           <div className="lms-media__btns">
+                            {(isYtVideo || isDirectVideo) && (
+                              <select
+                                className="lms-speed"
+                                aria-label="Playback speed"
+                                value={speed}
+                                onChange={(e) => setSpeed(Number(e.target.value))}
+                              >
+                                {[0.75, 1, 1.25, 1.5, 1.75, 2].map((r) => (
+                                  <option key={r} value={r}>{r}x</option>
+                                ))}
+                              </select>
+                            )}
                             <button type="button" className="btn btn--sm btn--outline" onClick={() => setPopVideo(true)}>
                               Pop-up Player
                             </button>
