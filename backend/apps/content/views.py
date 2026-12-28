@@ -18,7 +18,8 @@ from .serializers import (
     RoadmapSerializer,
     TestimonialSerializer,
 )
-
+import hmac
+import os
 PLANS = [
     {
         "id": "free",
@@ -441,3 +442,31 @@ class LMSLessonSubmit(APIView):
                 "updated_at": obj.updated_at.isoformat(),
             },
         })
+class AgentCatalogView(APIView):
+    permission_classes = [AllowAny]
+
+    def get(self, request):
+        expected_key = os.environ.get("AGENT_API_KEY", "")
+        provided_key = request.headers.get("X-API-Key", "")
+
+        if not expected_key or not hmac.compare_digest(provided_key, expected_key):
+            return Response({"detail": "Unauthorized"}, status=401)
+
+        roadmaps = list(
+            Roadmap.objects.values("slug", "title", "category", "is_pro")[:20]
+        )
+        live_jobs = [
+            {
+                "title": j.get("title", ""),
+                "company": j.get("company", ""),
+                "location": j.get("location", ""),
+                "job_type": j.get("job_type", ""),
+                "apply_url": j.get("apply_url", ""),
+            }
+            for j in sheet_jobs()[:20]
+        ]
+        if len(live_jobs) < 20:
+            live_jobs.extend(
+                Job.objects.values("title", "company", "location", "job_type", "apply_url")[: 20 - len(live_jobs)]
+            )
+        return Response({"roadmaps": roadmaps, "jobs": live_jobs})

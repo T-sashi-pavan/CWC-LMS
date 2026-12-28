@@ -1,0 +1,37 @@
+openapi: 3.0.1
+info:
+  title: CWC Agent Catalog API
+  version: "1.0.0"
+  description: Fetch live CWC roadmaps and job openings for the CWC Student Advisor agent.
+servers:
+  - url: https://cwc-lms.vercel.app
+paths:
+  /api/agent/catalog/:
+    get:
+      operationId: getAgentCatalog
+      summary: Get live roadmaps and job openings
+      description: Returns up to 20 roadmaps and 20 open jobs from the CWC database.
+      responses:
+        "200":
+          description: Live roadmaps and jobs JSON
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  roadmaps:
+                    type: array
+                    items:
+                      type: object
+                  jobs:
+                    type: array
+                    items:
+                      type: object
+      security:
+        - ApiKeyAuth: []
+components:
+  securitySchemes:
+    ApiKeyAuth:
+      type: apiKey
+      in: header
+      name: X-API-Key
