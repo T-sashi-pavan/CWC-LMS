@@ -6,7 +6,6 @@ const STEPS = [
   { icon: 'sparkle', title: 'Learn', text: 'Watch your first lesson on any track.', to: '#videos' },
   { icon: 'route', title: 'Build momentum', text: 'Get 5 lessons under your belt.', to: '#videos' },
   { icon: 'mic', title: 'Speak up', text: 'Join a CWC Open Mic meet.', to: '/open-mic' },
-  { icon: 'bot', title: 'Simulate', text: 'Run the five-round interview.', to: '/interview-simulator' },
   { icon: 'star', title: 'Job-ready', text: 'Follow your roadmap and apply with confidence.', to: '/roadmaps' },
 ]
 
@@ -21,7 +20,7 @@ export default function Journey({ done = [], personal = false }) {
       <SectionHead
         eyebrow={personal ? 'Your journey' : 'The road ahead'}
         title="Your step-by-step learning roadmap"
-        sub={personal ? `${Math.min(reached, STEPS.length - 1)} of ${STEPS.length - 1} milestones reached. Each one lights up as you go.` : 'Five milestones. Every one of them is free to start.'}
+        sub={personal ? `${Math.min(reached, STEPS.length - 1)} of ${STEPS.length - 1} milestones reached. Each one lights up as you go.` : 'Four milestones. Every one of them is free to start.'}
       />
       <ol className="journey" style={{ '--fill': `${Math.min(fill, 100)}%` }}>
         {STEPS.map((s, i) => {

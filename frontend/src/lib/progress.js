@@ -129,6 +129,6 @@ export function stats(p) {
     { id: 'streak', title: '3 day streak', hint: 'Learn 3 days in a row', icon: 'mic', got: streak >= 3 },
   ]
   const v = p.visited || {}
-  const journey = [lessons >= 1, lessons >= 5, Boolean(v.openmic), Boolean(v.simulator), false]
+  const journey = [lessons >= 1, lessons >= 5, Boolean(v.openmic), false]
   return { lessons, tracks, streak, week, badges, earned: badges.filter((b) => b.got).length, journey }
 }

@@ -13,7 +13,8 @@ export default function Login() {
   const { user, loading, signIn, signUp, signInGoogle, demo } = useAuth()
   const navigate = useNavigate()
   const location = useLocation()
-  const dest = location.state?.from?.pathname || lastPath()
+  const from = location.state?.from
+  const dest = (from ? `${from.pathname}${from.search || ''}` : null) || lastPath()
 
   useEffect(() => { rememberDest(null) }, []) // drop a stale OAuth destination from an abandoned attempt
   const [params] = useSearchParams()
@@ -39,10 +40,12 @@ export default function Login() {
     setBusy(true)
     try {
       if (mode === 'login') {
+        rememberDest(dest)
         await signIn(form.email, form.password, captcha)
         navigate(dest, { replace: true })
       } else {
-        const res = await signUp(form.email, form.password, form.name, captcha)
+        rememberDest(dest)
+        const res = await signUp(form.email, form.password, form.name, captcha, dest)
         if (res?.needsConfirmation) setNotice('Check your email to confirm your account, then log in.')
         else navigate(dest, { replace: true })
       }

@@ -26,6 +26,7 @@ CONFIG = [
     ("python in telugu", "Python", "Telugu", "Python, APIs and modules explained step by step in Telugu."),
     ("langchain", "LangChain", "English", "Structured output, tools and ReAct agents with LangChain."),
     ("llms", "LLMs", "Telugu", "Run LLMs offline, call them with APIs and build mini projects."),
+    ("statistics for data science", "Statistics", "English", "Descriptive and inferential statistics, scales of measurement, central tendency, variance and standard deviation."),
 ]
 
 

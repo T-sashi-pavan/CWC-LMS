@@ -14,13 +14,12 @@ export default function Footer() {
       <div className="footer__in">
         <div className="footer__brand">
           <Link to="/" className="brand" aria-label="Career with Chaitanya home"><Logo size={40} /><Wordmark /></Link>
-          <p className="muted">Your next role starts here. Roadmaps, mock interviews and career guidance.</p>
+          <p className="muted">Your next role starts here. Roadmaps, free courses and career guidance.</p>
           <SocialLinks />
         </div>
         <nav className="footer__col" aria-label="Explore">
           <strong>Explore</strong>
           <Link to="/open-mic">CWC Open Mic</Link>
-          <Link to="/interview-simulator">Interview Simulator</Link>
           <Link to="/roadmaps">Roadmaps</Link>
           <Link to="/courses">Course videos</Link>
           <Link to="/testimonials">Testimonials</Link>

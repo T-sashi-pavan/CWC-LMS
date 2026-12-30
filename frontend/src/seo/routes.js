@@ -59,13 +59,6 @@ export const PAGES = {
     text: 'Domain Shift and Career Upshift tracks for working professionals.',
     priority: '0.8',
   },
-  '/interview-simulator': {
-    title: 'Interview Simulator | Career with Chaitanya',
-    description: 'Practise the full hiring process in five rounds with the Career with Chaitanya Interview Simulator: aptitude, reasoning, technical, HR and a 1-to-1 review.',
-    h1: 'Interview Simulator',
-    text: 'Five realistic rounds, from aptitude to a one-to-one review.',
-    priority: '0.9',
-  },
   '/crack-company': {
     title: 'Crack the Company Interview Guides | Career with Chaitanya',
     description: 'Round-by-round guides to how top companies such as TCS, Infosys, Amazon, Microsoft and Google hire, and how to prepare. By Career with Chaitanya.',

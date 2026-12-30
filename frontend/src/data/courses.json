@@ -985,6 +985,42 @@
      "seconds": 4380
     }
    ]
+  },
+  {
+   "id": "PLX8Rj4hUe4Nc",
+   "title": "Statistics for Data Science & Data Analytics | Complete Beginner Series",
+   "label": "Statistics",
+   "lang": "English",
+   "blurb": "Descriptive and inferential statistics, scales of measurement, central tendency, variance and standard deviation.",
+   "order": 6,
+   "hours": 4.4,
+   "videos": [
+    {
+     "id": "CDbLvp-ve9o",
+     "title": "Introduction to Statistics  Descriptive vs Inferential Statistics class 1",
+     "seconds": 4822
+    },
+    {
+     "id": "GkMcNAm7q-E",
+     "title": "Types of Variables and Scales of Measurement in Statistics",
+     "seconds": 1137
+    },
+    {
+     "id": "lpnaZhuKnxY",
+     "title": "Practice Questions on Variables, Scales of Measurement & Central Tendency Mean, Median, Mode",
+     "seconds": 2933
+    },
+    {
+     "id": "faT1bQqg6nQ",
+     "title": "Numerical Problems on Central Tendency & Introduction to Measures of Dispersion",
+     "seconds": 3430
+    },
+    {
+     "id": "JUGvV0QES78",
+     "title": "Standard Deviation and Variance  Calculations, Bessel’s Correction & Degrees of Freedom",
+     "seconds": 3431
+    }
+   ]
   }
  ]
 }

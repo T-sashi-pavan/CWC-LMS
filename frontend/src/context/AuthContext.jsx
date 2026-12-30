@@ -47,12 +47,13 @@ export function AuthProvider({ children }) {
     if (error) throw error
   }
 
-  const signUp = async (email, password, fullName, captchaToken) => {
+  const signUp = async (email, password, fullName, captchaToken, redirectPath = '/') => {
     if (!supabaseConfigured) return demoLogin(email, fullName)
+    const cleanPath = redirectPath && redirectPath.startsWith('/') ? redirectPath : '/'
     const { data, error } = await supabase.auth.signUp({
       email,
       password,
-      options: { data: { full_name: fullName }, captchaToken, emailRedirectTo: window.location.origin },
+      options: { data: { full_name: fullName }, captchaToken, emailRedirectTo: `${window.location.origin}${cleanPath}` },
     })
     if (error) throw error
     // Supabase hides "email already registered" by returning a user with no identities and sending no email.

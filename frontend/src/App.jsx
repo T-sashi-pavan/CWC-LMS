@@ -13,7 +13,6 @@ import Jobs from './pages/Jobs.jsx'
 import Testimonials from './pages/Testimonials.jsx'
 import About from './pages/About.jsx'
 import OpenMic from './pages/OpenMic.jsx'
-import InterviewSimulator from './pages/InterviewSimulator.jsx'
 import RoadmapDetail from './pages/RoadmapDetail.jsx'
 import CourseTracks from './pages/CourseTracks.jsx'
 import FresherCourses from './pages/FresherCourses.jsx'
@@ -24,10 +23,6 @@ import CrackCompany from './pages/CrackCompany.jsx'
 import Courses from './pages/Courses.jsx'
 import SiteLayout from './components/PublicLayout.jsx'
 import Seo from './components/Seo.jsx'
-import GreetingPopup from './components/GreetingPopup.jsx'
-import { AlertNudges } from './components/JobsSpotlight.jsx'
-import { SimulatorNudge } from './components/SimulatorSpotlight.jsx'
-import InstallPrompt from './components/InstallPrompt.jsx'
 import { useAuth } from './context/AuthContext.jsx'
 
 // "/" is the public storefront for visitors and the full dashboard once logged in.
@@ -71,10 +66,6 @@ export default function App() {
     <>
     <AfterLogin />
     <Seo />
-    <GreetingPopup />
-    <AlertNudges />
-    <SimulatorNudge />
-    <InstallPrompt />
     <Routes>
       <Route path="/login" element={<Login />} />
       <Route path="/" element={<HomeGate />} />
@@ -90,7 +81,6 @@ export default function App() {
       <Route path="/course-tracks/freshers" element={<SiteLayout><FresherCourses /></SiteLayout>} />
       <Route path="/course-tracks/experienced" element={<SiteLayout><ExperiencedCourses /></SiteLayout>} />
       <Route path="/open-mic" element={<SiteLayout><OpenMic /></SiteLayout>} />
-      <Route path="/interview-simulator" element={<SiteLayout><InterviewSimulator /></SiteLayout>} />
       <Route path="/about" element={<SiteLayout><About /></SiteLayout>} />
       <Route element={<ProtectedRoute />}>
         <Route element={<AppLayout />}>

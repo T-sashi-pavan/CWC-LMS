@@ -57,9 +57,8 @@ export default function PushAlerts() {
       .then((reg) => (reg ? reg.pushManager.getSubscription() : null))
       .then((s) => {
         setSub(s || null)
-        if (!s) triggerPeek()
       })
-      .catch(() => triggerPeek())
+      .catch(() => {})
 
     return () => {
       clearTimeout(pollTimer)
