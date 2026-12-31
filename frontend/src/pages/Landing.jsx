@@ -13,6 +13,8 @@ import LinkedInPosts from '../components/LinkedInPosts.jsx'
 import InstagramReviews from '../components/InstagramReviews.jsx'
 import { FeatureCards, CrackPreview } from '../components/HomeSections.jsx'
 import JobsTicker, { CoursesHighlightBanner } from '../components/JobsSpotlight.jsx'
+import { FestiveHeroCrest } from '../components/FestiveRibbon.jsx'
+import { activeGreeting } from '../data/greetings.js'
 
 const SIGNUP = '/login?mode=signup'
 
@@ -23,10 +25,12 @@ const STEPS = [
 ]
 
 export default function Landing() {
+  const isNY = activeGreeting()?.kind === 'newyear'
   return (
     <PublicLayout>
       <JobsTicker />
-      <section className="hero3">
+      <section className={`hero3 ${isNY ? 'hero3--ny' : ''}`}>
+        {isNY && <FestiveHeroCrest />}
         <h1 className="hero3__title">
           <span className="hero3__a">Learn.</span>
           <span className="hero3__b">Practise.</span>

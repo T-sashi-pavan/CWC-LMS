@@ -14,6 +14,8 @@ import Logo, { MarkName } from '../components/Logo.jsx'
 import RoadmapShowcase from '../components/RoadmapShowcase.jsx'
 import Journey from '../components/Journey.jsx'
 import JobsTicker, { CoursesHighlightBanner } from '../components/JobsSpotlight.jsx'
+import { FestiveHeroCrest } from '../components/FestiveRibbon.jsx'
+import { activeGreeting } from '../data/greetings.js'
 import BadgeCelebration from '../components/Confetti.jsx'
 
 export default function Home() {
@@ -21,14 +23,16 @@ export default function Home() {
   const jobs = useApi('/jobs/')
   const p = useProgress()
   const s = stats(p)
+  const isNY = activeGreeting()?.kind === 'newyear'
 
   return (
     <div className="dash">
       <BadgeCelebration badges={s.badges} />
       <div className="dash__main">
         <JobsTicker />
-        <section className="welcome welcome--sun">
+        <section className={`welcome welcome--sun ${isNY ? 'welcome--ny' : ''}`}>
           <div className="welcome__text">
+            {isNY && <FestiveHeroCrest compact />}
             <span className="eyebrow">Welcome back, {displayName}</span>
             <Resume p={p} />
             <p className="welcome__streak">{s.streak > 0 ? `${s.streak} day streak. Keep it going.` : 'Watch a lesson today to start your streak.'}</p>

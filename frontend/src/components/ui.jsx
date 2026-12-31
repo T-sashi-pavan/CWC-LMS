@@ -1,10 +1,16 @@
 import { Link } from 'react-router-dom'
 import Icon from './Icon.jsx'
+import { activeGreeting } from '../data/greetings.js'
 
 export function PageHead({ eyebrow, title, children }) {
+  const g = activeGreeting()
+  const isNY = g?.kind === 'newyear'
   return (
-    <div className="pagehead">
-      {eyebrow && <span className="eyebrow">{eyebrow}</span>}
+    <div className={`pagehead ${isNY ? 'pagehead--ny' : ''}`}>
+      <div className="pagehead__top">
+        {eyebrow && <span className="eyebrow">{eyebrow}</span>}
+        {isNY && <span className="ny-pill"><Icon name="diya" size={14} /> {g.year} · CWC</span>}
+      </div>
       <h1>{title}</h1>
       {children && <p>{children}</p>}
     </div>

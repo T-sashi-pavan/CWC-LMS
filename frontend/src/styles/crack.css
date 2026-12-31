@@ -182,8 +182,8 @@
 
 /* ---------- home: fourth feature card + preview ---------- */
 .fcard--3 { --tile: var(--tile1); --bar: var(--bar0); }
-.fcards { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-.fcards--compact { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.fcards { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.fcards--compact { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .art--crack .art__card { margin-top: -26px; }
 .logos4 { position: absolute; z-index: 1; bottom: 18px; left: 50%; transform: translateX(-50%); display: flex; gap: 8px; }
 .logos4 i { width: 38px; height: 38px; border-radius: 10px; background: #fff; display: grid; place-items: center; padding: 7px; box-shadow: 0 4px 10px rgba(27, 24, 21, .15); }

@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import Icon from './Icon.jsx'
+import Logo from './Logo.jsx'
+import { DiyaIllustration, FestiveGarland } from './FestiveRibbon.jsx'
 import { activeGreeting } from '../data/greetings.js'
 
 const PERSONAS = [
@@ -45,8 +47,8 @@ export default function GreetingPopup() {
   useEffect(() => {
     if (!greeting) return undefined
     let cancelled = false
-    if (greeting.kind === 'welcome') {
-      const t = setTimeout(() => !cancelled && setOpen(true), 700)
+    if (greeting.kind === 'welcome' || greeting.kind === 'newyear') {
+      const t = setTimeout(() => !cancelled && setOpen(true), 500)
       return () => { cancelled = true; clearTimeout(t) }
     }
     const img = new Image()
@@ -70,6 +72,49 @@ export default function GreetingPopup() {
   }, [open])
 
   if (!greeting || !open) return null
+  if (greeting.kind === 'newyear') {
+    const goTo = () => {
+      const target = greeting.ctaTo || '/courses'
+      close()
+      navigate(target)
+    }
+    return (
+      <div className="greet" role="dialog" aria-modal="true" aria-label={greeting.alt} onClick={close}>
+        <div className="greet__box ny-card" onClick={(e) => e.stopPropagation()}>
+          <button className="greet__close ny-card__close" ref={closeBtn} onClick={close} aria-label="Close greeting">×</button>
+          <div className="ny-card__hero">
+            <FestiveGarland className="ny-card__garland" />
+            <div className="ny-card__brand">
+              <Logo size={34} />
+              <span>{greeting.eyebrow}</span>
+            </div>
+            <div className="ny-card__diyas">
+              <DiyaIllustration size={34} />
+              <div className="ny-card__year" aria-hidden="true">{greeting.year}</div>
+              <DiyaIllustration size={34} />
+            </div>
+            <h2 className="ny-card__title">{greeting.title}</h2>
+          </div>
+          <div className="ny-card__body">
+            <p className="ny-card__msg">{greeting.message}</p>
+            <div className="ny-card__pillars" aria-label="2027 focus">
+              <span>Learn Daily</span>
+              <span>Build Real Systems</span>
+              <span>Get Hired</span>
+            </div>
+            <div className="ny-card__acts">
+              <button type="button" className="btn" onClick={goTo}>
+                {greeting.ctaLabel} <Icon name="arrow" size={16} />
+              </button>
+              <button type="button" className="btn btn--outline" onClick={close}>
+                Continue
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    )
+  }
   if (greeting.kind === 'welcome') {
     return (
       <div className="greet" role="dialog" aria-modal="true" aria-label="Welcome" onClick={close}>

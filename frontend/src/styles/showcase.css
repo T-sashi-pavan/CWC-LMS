@@ -268,6 +268,276 @@
 @keyframes greetpop { from { opacity: 0; transform: translateY(24px) scale(.92); } to { opacity: 1; transform: none; } }
 @media (max-width: 520px) { .greet { padding: 12px; } .greet__close { right: 6px; top: 6px; } }
 
+/* Grand, clean EdTech New Year card */
+.ny-card {
+  width: min(500px, 100%);
+  border-radius: 22px;
+  overflow: hidden;
+  background: var(--paper);
+  border: 1px solid rgba(241, 174, 73, 0.45);
+  box-shadow: 0 28px 70px rgba(0, 0, 0, 0.55);
+}
+.ny-card__close {
+  z-index: 4;
+  top: 12px;
+  right: 12px;
+  width: 34px;
+  height: 34px;
+  font-size: 20px;
+  background: rgba(29, 17, 10, 0.72);
+  border: 1px solid rgba(241, 174, 73, 0.35);
+  color: #fff;
+  box-shadow: none;
+}
+.ny-card__close:hover { background: rgba(255, 255, 255, 0.28); transform: scale(1.06); }
+.ny-card__hero {
+  position: relative;
+  padding: 28px 26px 24px;
+  text-align: center;
+  background: linear-gradient(145deg, #1d110a 0%, #4b2009 55%, #8a380b 100%);
+  border-bottom: 2px solid #f1ae49;
+}
+.ny-card__brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 12px;
+  padding: 5px 12px 5px 8px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(241, 174, 73, 0.35);
+}
+.ny-card__brand span {
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  color: #f1ae49;
+}
+.ny-card__year {
+  font-size: clamp(54px, 12vw, 76px);
+  font-weight: 900;
+  line-height: 0.95;
+  letter-spacing: -0.03em;
+  background: linear-gradient(180deg, #fff6ea 10%, #f1ae49 95%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.ny-card__title {
+  margin: 6px 0 0;
+  font-size: clamp(22px, 4.5vw, 28px);
+  font-weight: 800;
+  color: #fff;
+  letter-spacing: -0.01em;
+}
+.ny-card__body {
+  padding: 22px 26px 24px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+}
+.ny-card__msg {
+  margin: 0;
+  font-size: 14.5px;
+  line-height: 1.6;
+  color: var(--ink-soft);
+  max-width: 40ch;
+}
+.ny-card__pillars {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+.ny-card__pillars span {
+  font-size: 12px;
+  font-weight: 600;
+  padding: 5px 11px;
+  border-radius: 999px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  color: var(--orange-text);
+}
+.ny-card__acts {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+}
+.ny-card__acts .btn { white-space: nowrap; }
+@media (max-width: 520px) {
+  .ny-card__hero { padding: 24px 18px 20px; }
+  .ny-card__body { padding: 18px 16px 20px; gap: 14px; }
+  .ny-card__brand span { font-size: 9.5px; letter-spacing: 0.06em; }
+  .ny-card__acts { flex-wrap: nowrap; }
+  .ny-card__acts .btn { flex: 1 1 0; justify-content: center; padding: 10px 12px; font-size: 13px; }
+}
+
+/* Sitewide grand-yet-simple New Year 2027 ribbon + subtle page header accent */
+.ny-ribbon {
+  background: linear-gradient(90deg, #1d110a 0%, #5a250a 50%, #1d110a 100%);
+  border-bottom: 1px solid rgba(241, 174, 73, 0.35);
+  color: #fff6ea;
+}
+.ny-ribbon__in {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 7px 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  font-size: 12.5px;
+  line-height: 1.35;
+}
+.ny-ribbon__yr {
+  flex: none;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(241, 174, 73, 0.16);
+  border: 1px solid rgba(241, 174, 73, 0.55);
+  color: #f1ae49;
+  font-weight: 800;
+  font-size: 11px;
+  letter-spacing: 0.06em;
+}
+.ny-ribbon__txt { margin: 0; color: rgba(255, 246, 234, 0.88); }
+.ny-ribbon__txt strong { color: #fff; font-weight: 700; }
+.ny-ribbon__cta {
+  flex: none;
+  color: #f1ae49;
+  font-weight: 700;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.ny-ribbon__cta:hover { text-decoration: underline; }
+@media (max-width: 640px) {
+  .ny-ribbon__in { padding: 6px 12px; gap: 8px; font-size: 11.5px; justify-content: space-between; }
+  .ny-ribbon__txt span { display: none; }
+}
+
+/* Festive PageHead, Corner Pill & Footer Wish (auto-active only during New Year window) */
+.pagehead__top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.pagehead--ny {
+  position: relative;
+  border-top: 2px solid rgba(241, 174, 73, 0.72);
+  background-image: radial-gradient(520px 180px at 92% 0%, rgba(241, 174, 73, 0.14), transparent 70%);
+}
+.ny-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: rgba(241, 174, 73, 0.12);
+  border: 1px solid rgba(241, 174, 73, 0.42);
+  color: #f1ae49;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  white-space: nowrap;
+}
+.ny-footer-wish {
+  max-width: 1180px;
+  margin: 0 auto 14px;
+  padding: 10px 16px;
+  border-radius: 12px;
+  background: linear-gradient(90deg, rgba(183, 75, 13, 0.12), rgba(241, 174, 73, 0.12), rgba(183, 75, 13, 0.12));
+  border: 1px solid rgba(241, 174, 73, 0.3);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  text-align: center;
+  font-size: 13px;
+  color: var(--ink-soft);
+}
+.ny-footer-wish .icon { color: #f1ae49; flex: none; }
+.ny-footer-wish strong { color: var(--ink); }
+@media (max-width: 600px) {
+  .ny-footer-wish { font-size: 12px; padding: 9px 12px; }
+}
+
+/* Vector String Lights, Diya Lamps, Ribbons & Hero Festive Crests */
+@keyframes ny-twinkle {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.45; }
+}
+@keyframes ny-flame-wave {
+  0%, 100% { transform: rotate(-4deg) scaleY(1); }
+  25% { transform: rotate(3deg) scaleY(1.06); }
+  50% { transform: rotate(-2deg) scaleY(0.95); }
+  75% { transform: rotate(4deg) scaleY(1.04); }
+}
+@keyframes ny-halo-pulse {
+  0%, 100% { transform: scale(1); opacity: 0.24; }
+  50% { transform: scale(1.18); opacity: 0.4; }
+}
+.ny-garland { display: block; width: 100%; height: auto; pointer-events: none; }
+.ny-bulb { animation: ny-twinkle 2.4s ease-in-out infinite; }
+.ny-card__garland { position: absolute; top: 0; left: 0; width: calc(100% - 54px); opacity: 0.96; }
+.ny-card__hero { padding-top: 56px; }
+.ny-card__diyas {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  margin-top: 2px;
+}
+.ny-diya { flex: none; filter: drop-shadow(0 4px 10px rgba(241, 174, 73, 0.35)); }
+.ny-flame { transform-origin: 32px 27px; animation: ny-flame-wave 1.8s ease-in-out infinite; }
+.ny-flame-halo { transform-origin: 32px 18px; animation: ny-halo-pulse 1.8s ease-in-out infinite; }
+
+.ny-crest {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  padding: 6px 14px 6px 10px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, rgba(183, 75, 13, 0.16), rgba(241, 174, 73, 0.16));
+  border: 1px solid rgba(241, 174, 73, 0.48);
+  color: var(--ink);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  margin-bottom: 12px;
+}
+.ny-crest strong { color: #f1ae49; font-weight: 900; }
+.ny-crest--compact { margin-bottom: 10px; padding: 4px 12px 4px 8px; font-size: 11px; }
+
+.hero3--ny {
+  position: relative;
+  background-image:
+    radial-gradient(240px 240px at 14% 18%, rgba(241, 174, 73, 0.12), transparent 70%),
+    radial-gradient(280px 280px at 86% 22%, rgba(183, 75, 13, 0.14), transparent 70%);
+}
+.welcome--ny {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid rgba(241, 174, 73, 0.48);
+  border-top: 2px solid #f1ae49;
+  background-image:
+    radial-gradient(320px 180px at 88% 8%, rgba(241, 174, 73, 0.14), transparent 70%),
+    radial-gradient(12px 12px at 72% 18%, rgba(241, 174, 73, 0.35), transparent 60%),
+    radial-gradient(8px 8px at 80% 12%, rgba(255, 246, 234, 0.35), transparent 60%),
+    radial-gradient(10px 10px at 92% 24%, rgba(255, 138, 61, 0.35), transparent 60%);
+}
+@media (max-width: 600px) {
+  .ny-card__diyas { gap: 8px; }
+  .ny-crest { font-size: 10.5px; padding: 4px 10px 4px 7px; max-width: 100%; }
+}
+
 /* ---------- logged-out hero: two clean columns (text left, bulb right), like the dashboard banner ---------- */
 .hero3 { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, .8fr); grid-template-areas: "title stage" "copy stage"; column-gap: clamp(16px, 3vw, 40px); align-items: center; padding: clamp(10px, 2.5vw, 28px) 0 0; }
 .hero3__title { grid-area: title; align-self: end; }

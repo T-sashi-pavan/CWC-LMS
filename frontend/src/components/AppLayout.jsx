@@ -7,6 +7,7 @@ import PushAlerts from './PushAlerts.jsx'
 import ProfileMenu from './ProfileMenu.jsx'
 import Footer from './Footer.jsx'
 import NavDropdown, { COURSES_HUB } from './NavDropdown.jsx'
+import FestiveRibbon from './FestiveRibbon.jsx'
 import useReveal from './useReveal.js'
 import { useAuth } from '../context/AuthContext.jsx'
 
@@ -74,6 +75,7 @@ export default function AppLayout({ children }) {
           </div>
         </div>
       </header>
+      <FestiveRibbon />
 
       <main className={`main`}>
         {children ?? <Outlet />}

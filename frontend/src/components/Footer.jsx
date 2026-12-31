@@ -3,12 +3,15 @@ import Logo, { Wordmark } from './Logo.jsx'
 import SocialLinks from './SocialLinks.jsx'
 import Icon from './Icon.jsx'
 import { useAuth } from '../context/AuthContext.jsx'
+import { activeGreeting } from '../data/greetings.js'
 
 const MAP_URL = import.meta.env.VITE_OFFLINE_MAP_URL || ''
 const MAP_LINK = import.meta.env.VITE_OFFLINE_MAP_LINK || ''
 
 export default function Footer() {
   const { user } = useAuth()
+  const g = activeGreeting()
+  const isNY = g?.kind === 'newyear'
   return (
     <footer className="footer footer--full">
       <div className="footer__in">
@@ -85,6 +88,11 @@ export default function Footer() {
         </div>
       </section>
 
+      {isNY && (
+        <div className="ny-footer-wish">
+          <Icon name="diya" size={15} /> Wishing every learner a focused, consistent &amp; successful <strong>{g.year}</strong> — <strong>CWC Ecosystem</strong>
+        </div>
+      )}
       <div className="footer__copy">© {new Date().getFullYear()} CWC Ecosystem (Career with Chaitanya). All rights reserved.</div>
     </footer>
   )

@@ -23,6 +23,7 @@ import CrackCompany from './pages/CrackCompany.jsx'
 import Courses from './pages/Courses.jsx'
 import SiteLayout from './components/PublicLayout.jsx'
 import Seo from './components/Seo.jsx'
+import GreetingPopup from './components/GreetingPopup.jsx'
 import { useAuth } from './context/AuthContext.jsx'
 
 // "/" is the public storefront for visitors and the full dashboard once logged in.
@@ -66,6 +67,7 @@ export default function App() {
     <>
     <AfterLogin />
     <Seo />
+    <GreetingPopup />
     <Routes>
       <Route path="/login" element={<Login />} />
       <Route path="/" element={<HomeGate />} />
